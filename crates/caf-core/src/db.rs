@@ -288,6 +288,59 @@ pub fn init_schema(conn: &Connection) -> Result<(), CafError> {
            origin_device_id TEXT NOT NULL,
            owner_profile_id TEXT NOT NULL,
            visibility TEXT NOT NULL DEFAULT 'shared'
+         );
+
+         CREATE TABLE IF NOT EXISTS projects (
+           id TEXT PRIMARY KEY,
+           name TEXT NOT NULL,
+           client TEXT NOT NULL DEFAULT '',
+           status TEXT NOT NULL DEFAULT 'active',   -- active|development|testing|maintenance|completed|planning
+           priority TEXT NOT NULL DEFAULT 'medium',  -- urgent|high|medium|low
+           progress INTEGER NOT NULL DEFAULT 0,      -- 0..100
+           team TEXT NOT NULL DEFAULT '',
+           contract TEXT NOT NULL DEFAULT '',
+           description TEXT NOT NULL DEFAULT '',
+           due_date TEXT,
+           gcc_project_id TEXT,                     -- linkage to GCC (sync)
+           rev INTEGER NOT NULL DEFAULT 1,
+           created_at TEXT NOT NULL DEFAULT (datetime('now')),
+           updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+           deleted_at TEXT,
+           origin_device_id TEXT NOT NULL,
+           owner_profile_id TEXT NOT NULL,
+           visibility TEXT NOT NULL DEFAULT 'shared'
+         );
+
+         CREATE TABLE IF NOT EXISTS project_tasks (
+           id TEXT PRIMARY KEY,
+           project_id TEXT NOT NULL,
+           title TEXT NOT NULL,
+           description TEXT NOT NULL DEFAULT '',
+           status TEXT NOT NULL DEFAULT 'todo',     -- todo|in_progress|in_review|done|blocked
+           priority TEXT NOT NULL DEFAULT 'medium',  -- urgent|high|medium|low
+           due_date TEXT,
+           assignee TEXT NOT NULL DEFAULT '',
+           tags TEXT NOT NULL DEFAULT '[]',
+           gcc_task_id TEXT,                        -- linkage to GCC (sync)
+           rev INTEGER NOT NULL DEFAULT 1,
+           created_at TEXT NOT NULL DEFAULT (datetime('now')),
+           updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+           deleted_at TEXT,
+           origin_device_id TEXT NOT NULL,
+           owner_profile_id TEXT NOT NULL,
+           visibility TEXT NOT NULL DEFAULT 'shared',
+           FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
+         );
+
+         CREATE TABLE IF NOT EXISTS project_sync_config (
+           profile_id TEXT PRIMARY KEY,
+           gcc_base_url TEXT NOT NULL DEFAULT 'https://gcc.fathforce.com',
+           gcc_api_key_enc TEXT,
+           auto_sync INTEGER NOT NULL DEFAULT 0,
+           sync_interval_min INTEGER NOT NULL DEFAULT 15,
+           last_sync_at TEXT,
+           last_sync_status TEXT NOT NULL DEFAULT '',
+           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
          );",
     )
     .map_err(|e| {
