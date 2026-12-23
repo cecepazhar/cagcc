@@ -1,6 +1,6 @@
 //! Thin Tauri command bindings for CAGCC.
 
-use caf_core::{CafError, ai, backup, crash, feedback, notes, prefs, profiles, vault};
+use caf_core::{CafError, ai, backup, crash, env_hub, feedback, notes, prefs, profiles, vault};
 
 async fn run_blocking<F, R>(f: F) -> Result<R, CafError>
 where
@@ -430,4 +430,20 @@ pub async fn billing_poll_checkout(checkout_id: String) -> Result<String, CafErr
 #[tauri::command]
 pub async fn billing_sign_out() -> Result<(), CafError> {
     store::clear_billing_state()
+}
+
+// Env Hub commands (live project overview served by env-context on loopback)
+#[tauri::command]
+pub async fn env_hub_state(version: Option<String>) -> Result<env_hub::EnvHubState, CafError> {
+    run_blocking(move || env_hub::get_state(version.as_deref())).await
+}
+
+#[tauri::command]
+pub async fn env_hub_rescan() -> Result<(), CafError> {
+    run_blocking(env_hub::rescan).await
+}
+
+#[tauri::command]
+pub async fn env_hub_project_context(project_id: String) -> Result<String, CafError> {
+    run_blocking(move || env_hub::project_context(&project_id)).await
 }

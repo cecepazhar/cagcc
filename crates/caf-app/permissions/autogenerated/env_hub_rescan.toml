@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-env-hub-rescan"
+description = "Enables the env_hub_rescan command without any pre-configured scope."
+commands.allow = ["env_hub_rescan"]
+
+[[permission]]
+identifier = "deny-env-hub-rescan"
+description = "Denies the env_hub_rescan command without any pre-configured scope."
+commands.deny = ["env_hub_rescan"]

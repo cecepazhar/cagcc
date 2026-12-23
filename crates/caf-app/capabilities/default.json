@@ -52,6 +52,9 @@
     "allow-import-encrypted-backup",
     "allow-get-performance-prefs",
     "allow-set-performance-prefs",
+    "allow-env-hub-state",
+    "allow-env-hub-rescan",
+    "allow-env-hub-project-context",
     "dialog:default",
     "process:default",
     "fs:default"

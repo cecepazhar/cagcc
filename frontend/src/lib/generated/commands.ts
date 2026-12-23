@@ -201,3 +201,24 @@ export async function cmdSetPerformancePrefs(args: { prefs: PerformancePrefs }):
   return await invoke<void>('set_performance_prefs', args);
 }
 
+
+// Env Hub commands
+export type EnvHubStatus = 'ready' | 'starting' | 'not_installed' | 'node_missing' | 'port_busy' | 'start_failed';
+
+export interface EnvHubState {
+  status: EnvHubStatus;
+  meta: unknown;
+  data: unknown;
+}
+
+export async function cmdEnvHubState(args: { version?: string | null }): Promise<EnvHubState> {
+  return await invoke<EnvHubState>('env_hub_state', args);
+}
+
+export async function cmdEnvHubRescan(): Promise<void> {
+  return await invoke<void>('env_hub_rescan');
+}
+
+export async function cmdEnvHubProjectContext(args: { projectId: string }): Promise<string> {
+  return await invoke<string>('env_hub_project_context', args);
+}

@@ -31,6 +31,7 @@ pub mod billing;
 pub mod crash;
 pub mod db;
 pub mod dual_split;
+pub mod env_hub;
 pub mod error;
 pub mod feedback;
 pub mod http;
@@ -40,7 +41,9 @@ pub mod notes;
 pub mod paths;
 pub mod prefs;
 pub mod pro;
-pub mod project_task;
+// project_task.rs belum bisa di-compile (error tipe) dan tabel projects/project_tasks/
+// project_sync_config belum ada di migrasi. Aktifkan lagi setelah keduanya selesai.
+// pub mod project_task;
 pub mod profiles;
 pub mod rbac;
 pub mod secret;

@@ -189,3 +189,43 @@ export async function invoke_setPerformancePrefs(prefs: any): Promise<any> {
   return invoke('set_performance_prefs', { prefs: prefs });
 }
 
+export async function invoke_billingRequestOtp(email: string): Promise<any> {
+  return invoke('billing_request_otp', { email: email });
+}
+
+export async function invoke_billingVerifyOtp(email: string, otpCode: string): Promise<any> {
+  return invoke('billing_verify_otp', { email: email, otp_code: otpCode });
+}
+
+export async function invoke_billingActivateLicense(licenseKey: string): Promise<any> {
+  return invoke('billing_activate_license', { license_key: licenseKey });
+}
+
+export async function invoke_billingGetEffectiveState(): Promise<any> {
+  return invoke('billing_get_effective_state');
+}
+
+export async function invoke_billingCreateCheckout(planId: string): Promise<any> {
+  return invoke('billing_create_checkout', { plan_id: planId });
+}
+
+export async function invoke_billingPollCheckout(checkoutId: string): Promise<string> {
+  return invoke('billing_poll_checkout', { checkout_id: checkoutId });
+}
+
+export async function invoke_billingSignOut(): Promise<any> {
+  return invoke('billing_sign_out');
+}
+
+export async function invoke_envHubState(version: string | null): Promise<any> {
+  return invoke('env_hub_state', { version: version });
+}
+
+export async function invoke_envHubRescan(): Promise<any> {
+  return invoke('env_hub_rescan');
+}
+
+export async function invoke_envHubProjectContext(projectId: string): Promise<string> {
+  return invoke('env_hub_project_context', { project_id: projectId });
+}
+

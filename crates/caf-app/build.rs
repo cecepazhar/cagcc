@@ -61,6 +61,10 @@ const COMMANDS: &[&str] = &[
     // Preferences
     "get_performance_prefs",
     "set_performance_prefs",
+    // Env Hub
+    "env_hub_state",
+    "env_hub_rescan",
+    "env_hub_project_context",
 ];
 
 fn main() {

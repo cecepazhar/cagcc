@@ -40,6 +40,13 @@ icon = "dashboard"
 description = "Executive overview, revenue metrics, and node status"
 
 [[menus]]
+key = "env"
+label = "Projects & Env"
+href = "/env"
+icon = "analytics"
+description = "Live development status, open tasks, and findings across all local projects"
+
+[[menus]]
 key = "finance"
 label = "Finance"
 href = "/finance"
