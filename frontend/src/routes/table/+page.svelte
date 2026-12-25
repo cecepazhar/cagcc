@@ -40,7 +40,7 @@
   let filterStatus = $state('all');
   let selectedIds = $state<string[]>([]);
   let currentPage = $state(1);
-  const pageSize = 5;
+  let pageSize = $state(10);
 
   let filtered = $derived(
     allRecords.filter((r) => {
@@ -211,9 +211,11 @@
         </p>
         <Pagination
           total={filtered.length}
-          perPage={pageSize}
+          {pageSize}
           page={currentPage}
-          onchange={(p) => (currentPage = p)}
+          pageSizeOptions={[10, 25, 50]}
+          onPageChange={(p) => (currentPage = p)}
+          onPageSizeChange={(n) => { pageSize = n; currentPage = 1; }}
         />
       </div>
     {/if}

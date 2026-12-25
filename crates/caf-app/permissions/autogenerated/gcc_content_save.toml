@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-content-save"
+description = "Enables the gcc_content_save command without any pre-configured scope."
+commands.allow = ["gcc_content_save"]
+
+[[permission]]
+identifier = "deny-gcc-content-save"
+description = "Denies the gcc_content_save command without any pre-configured scope."
+commands.deny = ["gcc_content_save"]

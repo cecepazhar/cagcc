@@ -18,6 +18,7 @@ html.dark .gcc .btn.danger { color: #f87171; }
 .gcc .bar .grow, .gcc .bar .end { margin-left: auto; }
 .gcc .tab { padding: 8px 12px; border-bottom: 2px solid transparent; font-size: 14px; color: var(--soft); }
 .gcc .tab[aria-selected='true'] { border-color: currentColor; font-weight: 600; color: inherit; }
+.gcc .bar select, .gcc .bar input[type='month'] { width: auto; }
 .gcc .scroll { overflow-x: auto; }
 .gcc table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .gcc th { text-align: left; font-size: 12px; font-weight: 600; color: var(--soft); white-space: nowrap; }

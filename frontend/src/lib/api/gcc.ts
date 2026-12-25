@@ -20,8 +20,8 @@ export interface License {
   ID: string; LicenseKey: string; ProductSKU: string; CustomerName: string; CustomerEmail: string; PlanTier: string;
   SourceChannel: string; ChannelOrderID: string; Status: string; MaxDevices: number; ExpiresAt: string | null; CreatedAt: string;
 }
-export interface Project { ID: string; Name: string; Description: string; Status: string; Priority: string; ContractValue: string | null; Currency: string; EndDate: string | null }
-export interface ContentPost { ID: string; Title: string; ContentType: string; Status: string; ScheduledAt: string | null; PublishedAt: string | null; CreatedAt: string }
+export interface Project { ID: string; Name: string; Description: string; Status: string; Priority: string; ClientID: string | null; ContractValue: string | null; Currency: string; StartDate: string | null; EndDate: string | null }
+export interface ContentPost { ID: string; Title: string; Content: string; ContentType: string; Status: string; ScheduledAt: string | null; PublishedAt: string | null; CreatedAt: string }
 
 export interface InvoiceInput {
   id: string | null; number: string; client_name: string; amount: number; tax: number; issue_date: string; due_date: string; notes: string;
@@ -33,6 +33,14 @@ export interface LicenseInput {
   product_sku: string; plan_tier: string; customer_name: string; customer_email: string; customer_phone: string;
   channel: string; channel_order_id: string; net_amount: number; currency: string; notes: string;
 }
+export interface ProjectInput {
+  id: string | null; name: string; description: string; status: string; priority: string; client_id: string | null;
+  start_date: string; end_date: string; contract_value: number | null; currency: string;
+}
+export interface ContentInput { id: string | null; title: string; content: string; content_type: string; status: '' | 'draft' | 'scheduled'; scheduled_date: string }
+export const PROJECT_STATUSES = ['plan', 'in_progress', 'review', 'revision', 'done', 'maintenance', 'cancel', 'archived'];
+export const PRIORITIES = ['urgent', 'medium', 'low'];
+export const CONTENT_TYPES = ['post', 'article', 'video', 'image'];
 export interface IssuedLicense {
   already_processed?: boolean; license_key: string; product_sku: string; customer_email: string;
   pro_bridge_error?: string; member_account_error?: string;
@@ -41,6 +49,8 @@ export interface IssuedLicense {
 
 /** The server returns at most this many rows, newest first, without paging. */
 export const LIST_LIMIT = 200;
+/** Content posts have a lower cap on the server. */
+export const CONTENT_LIMIT = 100;
 
 export const gccLogin = (email: string, password: string, remember: boolean) => invoke<LoginOutcome>('gcc_login', { email, password, remember });
 export const gccLogin2fa = (userId: string, code: string, remember: boolean) => invoke<LoginOutcome>('gcc_login_2fa', { userId, code, remember });
@@ -67,6 +77,13 @@ export const deactivateClient = (id: string) => invoke<void>('gcc_client_deactiv
 export const issueLicense = (input: LicenseInput) => invoke<IssuedLicense>('gcc_license_issue', { input });
 export const revokeLicense = (id: string, reason: string) => invoke<void>('gcc_license_revoke', { id, reason });
 export const resendLicense = (id: string) => invoke<void>('gcc_license_resend', { id });
+
+/** Returns a warning when only part of the change was saved. */
+export const saveProject = (input: ProjectInput) => invoke<string | null>('gcc_project_save', { input });
+export const archiveProject = (id: string) => invoke<void>('gcc_project_archive', { id });
+export const saveContent = (input: ContentInput) => invoke<void>('gcc_content_save', { input });
+export const publishContent = (id: string) => invoke<void>('gcc_content_publish', { id });
+export const deleteContent = (id: string) => invoke<void>('gcc_content_delete', { id });
 
 // ---- shared rules and formatting ----
 

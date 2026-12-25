@@ -523,6 +523,31 @@ pub async fn gcc_client_deactivate(id: String) -> Result<(), CafError> {
 }
 
 #[tauri::command]
+pub async fn gcc_project_save(input: gcc::ProjectInput) -> Result<Option<String>, CafError> {
+    run_blocking(move || gcc::project_save(&input)).await
+}
+
+#[tauri::command]
+pub async fn gcc_project_archive(id: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::project_archive(&id)).await
+}
+
+#[tauri::command]
+pub async fn gcc_content_save(input: gcc::ContentInput) -> Result<(), CafError> {
+    run_blocking(move || gcc::content_save(&input)).await
+}
+
+#[tauri::command]
+pub async fn gcc_content_publish(id: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::content_publish(&id)).await
+}
+
+#[tauri::command]
+pub async fn gcc_content_delete(id: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::content_delete(&id)).await
+}
+
+#[tauri::command]
 pub async fn gcc_license_issue(input: gcc::LicenseInput) -> Result<serde_json::Value, CafError> {
     run_blocking(move || gcc::license_issue(&input)).await
 }

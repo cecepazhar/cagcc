@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageHeader from '$lib/components/PageHeader.svelte';
+  import Pager from '$lib/components/Pager.svelte';
+  import { distinct, pageRows } from '$lib/paging';
+  import { t } from '$lib/i18n/index.svelte';
   import AiNavTabs from '$lib/components/AiNavTabs.svelte';
   import { showToast, confirmModal } from '$lib/stores/uiNotifications.svelte';
   import {
@@ -20,6 +23,13 @@
   let searchQuery = $state('');
   let loading = $state(true);
   let searching = $state(false);
+  let category = $state('');
+  let onlyPinned = $state(false);
+  let pageNo = $state(1);
+  let size = $state(10);
+
+  const shown = $derived(habits.filter((h) => (!category || h.category === category) && (!onlyPinned || h.is_pinned)));
+  const rows = $derived(pageRows(shown, pageNo, size));
 
   const pinnedCount = $derived(habits.filter((h) => h.is_pinned).length);
 
@@ -148,6 +158,14 @@
         </div>
       </div>
 
+      <div class="flex flex-wrap items-center gap-3 text-xs {MUTED}">
+        <select bind:value={category} aria-label={t('list.allCategories')} class="h-8 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2">
+          <option value="">{t('list.allCategories')}</option>
+          {#each distinct(habits.map((h) => h.category)) as v (v)}<option value={v}>{v}</option>{/each}
+        </select>
+        <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={onlyPinned} /> {t('list.pinned')}</label>
+      </div>
+
       {#if habits.length === 0}
         <div class="{SUBCARD} text-center py-8 text-neutral-500 dark:text-neutral-400 text-xs">
           {#if searchQuery}
@@ -170,7 +188,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
-              {#each habits as h (h.id)}
+              {#each rows as h (h.id)}
                 <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/30 transition-colors">
                   <td class="px-4 py-3 font-mono font-medium text-neutral-900 dark:text-white flex items-center gap-1.5">
                     {#if h.is_pinned}
@@ -221,6 +239,7 @@
             </tbody>
           </table>
         </div>
+        <Pager bind:page={pageNo} bind:size total={shown.length} key={searchQuery + category + onlyPinned} />
       {/if}
     </div>
   {/if}

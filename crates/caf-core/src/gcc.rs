@@ -22,6 +22,8 @@ const KV_KEY_ID: &str = "gcc.api_key_id";
 const KV_USER: &str = "gcc.user";
 /// The server silently falls back to 50 rows for anything above 200.
 pub const LIST_LIMIT: usize = 200;
+/// Content posts have a lower cap; asking for more also falls back to 50.
+pub const CONTENT_LIMIT: usize = 100;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GccUser {
@@ -128,6 +130,33 @@ pub struct LicenseInput {
     pub net_amount: f64,
     pub currency: String,
     pub notes: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ProjectInput {
+    pub id: Option<String>,
+    pub name: String,
+    pub description: String,
+    /// Empty keeps the saved status.
+    pub status: String,
+    pub priority: String,
+    /// The server overwrites client and dates on every update, so send what should stay.
+    pub client_id: Option<String>,
+    pub start_date: String,
+    pub end_date: String,
+    pub contract_value: Option<f64>,
+    pub currency: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ContentInput {
+    pub id: Option<String>,
+    pub title: String,
+    pub content: String,
+    pub content_type: String,
+    /// `draft` or `scheduled`; empty keeps the saved status of an existing post.
+    pub status: String,
+    pub scheduled_date: String,
 }
 
 // ---- helpers ----
@@ -466,7 +495,11 @@ pub fn list(resource: Resource) -> Result<Vec<Value>, CafError> {
         Resource::Projects => "/projects",
         Resource::Content => "/content/posts",
     };
-    let data = call("GET", &format!("{path}?limit={LIST_LIMIT}"), None)?;
+    let limit = match resource {
+        Resource::Content => CONTENT_LIMIT,
+        _ => LIST_LIMIT,
+    };
+    let data = call("GET", &format!("{path}?limit={limit}"), None)?;
     let rows = match data {
         Value::Object(mut o) => o.remove("items").unwrap_or(Value::Null),
         other => other,
@@ -689,4 +722,100 @@ pub fn license_revoke(id: &str, reason: &str) -> Result<(), CafError> {
 
 pub fn license_resend(id: &str) -> Result<(), CafError> {
     call("POST", &format!("/licenses/{}/resend", id_ok(id)?), Some(&json!({}))).map(|_| ())
+}
+
+// ---- projects ----
+
+fn optional_date(value: &str, label: &str) -> Result<Option<NaiveDate>, CafError> {
+    if value.trim().is_empty() {
+        return Ok(None);
+    }
+    date(value, label).map(Some)
+}
+
+/// Returns a warning when the project was saved but part of the change was not.
+pub fn project_save(input: &ProjectInput) -> Result<Option<String>, CafError> {
+    let start = optional_date(&input.start_date, "Tanggal mulai")?;
+    let end = optional_date(&input.end_date, "Tanggal selesai")?;
+    if let (Some(s), Some(e)) = (start, end)
+        && e < s
+    {
+        return Err(invalid("Tanggal selesai tidak boleh sebelum tanggal mulai"));
+    }
+    if let Some(v) = input.contract_value {
+        money(v, "Nilai kontrak", true)?;
+    }
+    let client = match input.client_id.as_deref() {
+        Some(c) if !c.is_empty() => id_ok(c)?,
+        _ => "",
+    };
+    let body = json!({
+        "name": required(&input.name, "Nama project")?, "description": input.description.trim(),
+        "status": input.status, "priority": input.priority, "client_id": client,
+        "start_date": start.map(|d| d.to_string()).unwrap_or_default(),
+        "end_date": end.map(|d| d.to_string()).unwrap_or_default(),
+    });
+    let mut warning = None;
+    let id = match &input.id {
+        Some(id) => {
+            let saved = call("PUT", &format!("/projects/{}", id_ok(id)?), Some(&body))?;
+            if input.description.trim().is_empty() && !text(&saved, "Description").is_empty() {
+                warning = Some("GCC tidak bisa mengosongkan deskripsi".to_string());
+            }
+            id.clone()
+        }
+        None => text(&call("POST", "/projects", Some(&body))?, "ID"),
+    };
+    // The contract value has its own endpoint; null clears it.
+    if input.id.is_some() || input.contract_value.is_some() {
+        let currency = match input.currency.trim() {
+            "" => "IDR",
+            c => c,
+        };
+        let value = json!({"contract_value": input.contract_value, "currency": currency});
+        let path = format!("/projects/{}/contract-value", id_ok(&id)?);
+        if let Err(e) = call("PATCH", &path, Some(&value)) {
+            warning = Some(format!("Nilai kontrak belum tersimpan: {e}"));
+        }
+    }
+    Ok(warning)
+}
+
+/// The server has no delete for projects through this API: they are archived.
+pub fn project_archive(id: &str) -> Result<(), CafError> {
+    let path = format!("/projects/{}/archive", id_ok(id)?);
+    call("POST", &path, Some(&json!({}))).map(|_| ())
+}
+
+// ---- content ----
+
+pub fn content_save(input: &ContentInput) -> Result<(), CafError> {
+    let status = input.status.as_str();
+    if !matches!(status, "" | "draft" | "scheduled") {
+        return Err(invalid("Status konten harus draf atau terjadwal"));
+    }
+    let mut body = json!({
+        "title": required(&input.title, "Judul")?, "content": input.content.trim(),
+        "content_type": required(&input.content_type, "Jenis konten")?, "status": status,
+    });
+    if status == "scheduled" {
+        body["scheduled_at"] = json!(rfc3339(date(&input.scheduled_date, "Tanggal jadwal")?));
+    }
+    let Some(id) = &input.id else {
+        return call("POST", "/content/posts", Some(&body)).map(|_| ());
+    };
+    let path = format!("/content/posts/{}", id_ok(id)?);
+    // The update writes media_type even when it is not sent.
+    let old = call("GET", &path, None)?;
+    body["media_type"] = json!(text(old.get("post").unwrap_or(&Value::Null), "MediaType"));
+    call("PUT", &path, Some(&body)).map(|_| ())
+}
+
+pub fn content_publish(id: &str) -> Result<(), CafError> {
+    let path = format!("/content/posts/{}/publish", id_ok(id)?);
+    call("POST", &path, Some(&json!({}))).map(|_| ())
+}
+
+pub fn content_delete(id: &str) -> Result<(), CafError> {
+    call("DELETE", &format!("/content/posts/{}", id_ok(id)?), None).map(|_| ())
 }

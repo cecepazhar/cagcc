@@ -357,6 +357,31 @@ pub const COMMAND_POLICIES: &[CommandPolicy] = &[
         returns_list: false,
     },
     CommandPolicy {
+        name: "gcc_project_save",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "gcc_project_archive",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "gcc_content_save",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "gcc_content_publish",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "gcc_content_delete",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
         name: "is_vault_unlocked",
         policy: Policy::Public,
         returns_list: false,

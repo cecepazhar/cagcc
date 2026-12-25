@@ -6,6 +6,8 @@
   import { handleAuthError } from '$lib/stores/gccSession.svelte';
   import GccPage from '$lib/components/gcc/GccPage.svelte';
   import Dialog from '$lib/components/gcc/Dialog.svelte';
+  import Pager from '$lib/components/Pager.svelte';
+  import { distinct, pageRows } from '$lib/paging';
   import { day, matches, money } from '$lib/components/gcc/format';
   import {
     LIST_LIMIT, NEXT_STATUS, addDays, canDeleteInvoice, canEditInvoice, dayOf, deleteInvoice, deleteTransaction, downloadInvoicePdf, financeSummary, getInvoice,
@@ -16,6 +18,12 @@
   let page: GccPage;
   let tab = $state<'invoices' | 'transactions'>('invoices');
   let query = $state('');
+  let status = $state('');
+  let type = $state('');
+  let category = $state('');
+  let month = $state('');
+  let pageNo = $state(1);
+  let size = $state(10);
   let invoices = $state.raw<Invoice[]>([]);
   let transactions = $state.raw<Transaction[]>([]);
   let clients = $state.raw<Client[]>([]);
@@ -26,8 +34,11 @@
 
   async function load() { [invoices, transactions, clients] = await Promise.all([listInvoices(), listTransactions(), listClients()]); }
   const sum = $derived(financeSummary(invoices, transactions));
-  const shownInvoices = $derived(invoices.filter((i) => matches(query, i.Number, i.ClientName, t(`gcc.status.${i.Status}`))));
-  const shownTx = $derived(transactions.filter((x) => matches(query, x.Category, x.Description)));
+  const shownInvoices = $derived(invoices.filter((i) => (!status || i.Status === status) && (!month || dayOf(i.IssueDate).startsWith(month)) && matches(query, i.Number, i.ClientName, t(`gcc.status.${i.Status}`))));
+  const shownTx = $derived(transactions.filter((x) => (!type || x.Type === type) && (!category || x.Category === category) && (!month || dayOf(x.TransactionDate).startsWith(month)) && matches(query, x.Category, x.Description)));
+  const invoiceRows = $derived(pageRows(shownInvoices, pageNo, size));
+  const txRows = $derived(pageRows(shownTx, pageNo, size));
+  const filtered = $derived(!!(query || month || (tab === 'invoices' ? status : type || category)));
   const tone = (s: InvoiceStatus) => ({ paid: 'good', sent: 'wait', approved: 'wait', overdue: 'bad' } as Record<string, string>)[s] ?? '';
   const newTotal = $derived(form ? form.items.reduce((n, i) => n + (i.qty || 0) * (i.unit_price || 0), 0) + savedItems.reduce((n, i) => n + Number(i.Total), 0) : 0);
   const hasItems = $derived(!!form && (form.items.length > 0 || savedItems.length > 0));
@@ -81,12 +92,22 @@
     <input class="search grow" type="search" bind:value={query} placeholder={t('gcc.search')} aria-label={t('gcc.search')} />
   </div>
 
+  <div class="bar">
+    {#if tab === 'invoices'}
+      <select bind:value={status} aria-label={t('gcc.statusCol')}><option value="">{t('list.allStatus')}</option>{#each Object.keys(NEXT_STATUS) as s (s)}<option value={s}>{t(`gcc.status.${s}`)}</option>{/each}</select>
+    {:else}
+      <select bind:value={type} aria-label={t('gcc.type')}><option value="">{t('list.allTypes')}</option><option value="income">{t('gcc.income')}</option><option value="expense">{t('gcc.expense')}</option></select>
+      <select bind:value={category} aria-label={t('gcc.category')}><option value="">{t('list.allCategories')}</option>{#each distinct(transactions.map((x) => x.Category)) as v (v)}<option value={v}>{v}</option>{/each}</select>
+    {/if}
+    <input type="month" bind:value={month} aria-label={t('list.month')} />
+  </div>
+
   <div class="panel scroll">
     {#if tab === 'invoices'}
       <table>
         <thead><tr><th>{t('gcc.number')}</th><th>{t('gcc.client')}</th><th>{t('gcc.due')}</th><th>{t('gcc.statusCol')}</th><th class="num">{t('gcc.total')}</th><th></th></tr></thead>
         <tbody>
-          {#each shownInvoices as i (i.ID)}
+          {#each invoiceRows as i (i.ID)}
             <tr>
               <td class="mono">{i.Number}</td><td>{i.ClientName}</td>
               <td>{day(i.DueDate)}{#if isLate(i)} <b>{t('gcc.isLate')}</b>{/if}</td>
@@ -98,14 +119,14 @@
                 {#if canEditInvoice(i)}<button class="link" onclick={() => editInvoice(i)}>{t('gcc.edit')}</button>{/if}
                 {#if canDeleteInvoice(i)}<button class="link danger" onclick={() => (ask = { title: t('gcc.deleteInvoice', { n: i.Number }), body: t('gcc.deleteInvoiceBody'), action: t('gcc.delete'), danger: true, run: () => deleteInvoice(i.ID) })}>{t('gcc.delete')}</button>{/if}</td>
             </tr>
-          {:else}<tr><td colspan="6" class="soft">{t(query ? 'gcc.noMatch' : 'gcc.noInvoices')}</td></tr>{/each}
+          {:else}<tr><td colspan="6" class="soft">{t(filtered ? 'gcc.noMatch' : 'gcc.noInvoices')}</td></tr>{/each}
         </tbody>
       </table>
     {:else}
       <table>
         <thead><tr><th>{t('gcc.date')}</th><th>{t('gcc.category')}</th><th>{t('gcc.description')}</th><th class="num">{t('gcc.amount')}</th><th></th></tr></thead>
         <tbody>
-          {#each shownTx as x (x.ID)}
+          {#each txRows as x (x.ID)}
             <tr>
               <td>{day(x.TransactionDate)}</td><td><span class="tag {x.Type === 'income' ? 'good' : 'bad'}">{x.Category}</span></td><td>{x.Description || '-'}</td>
               <td class="num">{x.Type === 'expense' ? '-' : ''}{money(x.Amount, x.Currency)}</td>
@@ -113,11 +134,12 @@
                 <button class="link danger" onclick={() => (ask = { title: t('gcc.deleteTx'), body: `${x.Category}, ${money(x.Amount, x.Currency)}, ${day(x.TransactionDate)}`, action: t('gcc.delete'), danger: true, run: () => deleteTransaction(x.ID) })}>{t('gcc.delete')}</button>
                 {:else}<span class="soft">{t('gcc.automatic')}</span>{/if}</td>
             </tr>
-          {:else}<tr><td colspan="5" class="soft">{t(query ? 'gcc.noMatch' : 'gcc.noTx')}</td></tr>{/each}
+          {:else}<tr><td colspan="5" class="soft">{t(filtered ? 'gcc.noMatch' : 'gcc.noTx')}</td></tr>{/each}
         </tbody>
       </table>
     {/if}
   </div>
+  <Pager bind:page={pageNo} bind:size total={tab === 'invoices' ? shownInvoices.length : shownTx.length} key={tab + query + status + type + category + month} />
   {#if (tab === 'invoices' ? invoices : transactions).length >= LIST_LIMIT}<p class="soft">{t('gcc.limited', { n: LIST_LIMIT })}</p>{/if}
 
   {#if form}

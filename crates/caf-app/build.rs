@@ -83,6 +83,11 @@ const COMMANDS: &[&str] = &[
     "gcc_license_issue",
     "gcc_license_revoke",
     "gcc_license_resend",
+    "gcc_project_save",
+    "gcc_project_archive",
+    "gcc_content_save",
+    "gcc_content_publish",
+    "gcc_content_delete",
     // Vault session & billing
     "is_vault_unlocked",
     "auto_unlock_vault",

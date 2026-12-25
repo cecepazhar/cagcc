@@ -4,10 +4,16 @@
   import { listNotes, saveNote, deleteNote, type NoteRecord, type NoteInput } from '$lib/api/notes';
   import { showToast, confirmModal } from '$lib/stores/uiNotifications.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';
+  import Pager from '$lib/components/Pager.svelte';
+  import { distinct, pageRows } from '$lib/paging';
   import LoadingState from '$lib/components/LoadingState.svelte';
 
   let notes = $state<NoteRecord[]>([]);
   let searchQuery = $state('');
+  let category = $state('');
+  let onlyFavorites = $state(false);
+  let pageNo = $state(1);
+  let size = $state(10);
   let isLoading = $state(false);
   let isAddModalOpen = $state(false);
   let editingId = $state<string | null>(null);
@@ -21,6 +27,7 @@
 
   let filteredNotes = $derived(
     notes.filter((n) => {
+      if ((category && n.category !== category) || (onlyFavorites && !n.is_favorite)) return false;
       const q = searchQuery.toLowerCase().trim();
       if (!q) return true;
       return (
@@ -30,6 +37,8 @@
       );
     })
   );
+
+  const pageNotes = $derived(pageRows(filteredNotes, pageNo, size));
 
   async function loadNotes() {
     isLoading = true;
@@ -178,6 +187,14 @@
     </div>
   </div>
 
+  <div class="flex flex-wrap items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400">
+    <select bind:value={category} aria-label={t('list.allCategories')} class="h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2">
+      <option value="">{t('list.allCategories')}</option>
+      {#each distinct(notes.map((n) => n.category)) as v (v)}<option value={v}>{v}</option>{/each}
+    </select>
+    <label class="flex items-center gap-1.5"><input type="checkbox" bind:checked={onlyFavorites} /> {t('list.favorites')}</label>
+  </div>
+
   <!-- Shortcuts Guide & Sort Header -->
   <div class="flex items-center justify-between text-[11px] text-neutral-400 pt-0.5">
     <div class="flex items-center gap-3 px-2 py-1 rounded-lg bg-neutral-100/60 dark:bg-neutral-900/60 border border-neutral-200/60 dark:border-neutral-800/60">
@@ -222,7 +239,7 @@
   {:else}
     <!-- Notes 2-Column Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-      {#each filteredNotes as note (note.id)}
+      {#each pageNotes as note (note.id)}
         <div
           class="group relative flex flex-col justify-between p-3.5 bg-white dark:bg-neutral-900/90 border border-neutral-200/90 dark:border-neutral-800 rounded-2xl shadow-2xs hover:shadow-md transition-all duration-150 space-y-2.5"
         >
@@ -332,6 +349,7 @@
         </div>
       {/each}
     </div>
+    <Pager bind:page={pageNo} bind:size total={filteredNotes.length} key={searchQuery + category + onlyFavorites} />
   {/if}
 </div>
 

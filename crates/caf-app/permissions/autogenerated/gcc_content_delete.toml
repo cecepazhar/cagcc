@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-content-delete"
+description = "Enables the gcc_content_delete command without any pre-configured scope."
+commands.allow = ["gcc_content_delete"]
+
+[[permission]]
+identifier = "deny-gcc-content-delete"
+description = "Denies the gcc_content_delete command without any pre-configured scope."
+commands.deny = ["gcc_content_delete"]

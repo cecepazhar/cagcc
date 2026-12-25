@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-project-archive"
+description = "Enables the gcc_project_archive command without any pre-configured scope."
+commands.allow = ["gcc_project_archive"]
+
+[[permission]]
+identifier = "deny-gcc-project-archive"
+description = "Denies the gcc_project_archive command without any pre-configured scope."
+commands.deny = ["gcc_project_archive"]

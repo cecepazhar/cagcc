@@ -152,6 +152,8 @@ fn sign_in_and_crud_follow_the_server_rules() {
     gcc::license_revoke(lic, "refund").unwrap();
     assert_eq!(gcc::list(Resource::Content).unwrap().len(), 0);
 
+    projects_and_content(&stub);
+
     // Path injection through an ID is impossible.
     assert!(gcc::invoice_delete("../clients").is_err());
 
@@ -166,4 +168,45 @@ fn sign_in_and_crud_follow_the_server_rules() {
     unsafe { std::env::set_var("GCC_BASE_URL", "http://localhost.jahat.id") };
     assert!(err(gcc::login("a@b.id", "x", false)).contains("HTTPS"));
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Part of the one test above: same stub and data directory, its own unremembered sign-in.
+fn projects_and_content(stub: &Stub) {
+    let mut project = ProjectInput {
+        id: None, name: "Situs".into(), description: "Awal".into(), status: "plan".into(), priority: "medium".into(),
+        client_id: None, start_date: "2026-12-01".into(), end_date: "2026-12-31".into(),
+        contract_value: Some(2_000_000.0), currency: "IDR".into(),
+    };
+    assert_eq!(gcc::project_save(&project).unwrap(), None);
+    let saved = stub.state()["projects"][0].clone();
+    assert_eq!(saved["ContractValue"], "2000000");
+
+    // Clearing the value works; the server cannot clear a description and we say so.
+    project.id = saved["ID"].as_str().map(str::to_string);
+    project.description = String::new();
+    project.contract_value = None;
+    assert!(gcc::project_save(&project).unwrap().unwrap().contains("deskripsi"));
+    assert_eq!(stub.state()["projects"][0]["ContractValue"], Value::Null);
+    gcc::project_archive(project.id.as_deref().unwrap()).unwrap();
+    assert_eq!(stub.state()["projects"][0]["Status"], "archived");
+
+    let mut post = ContentInput {
+        id: None, title: "Judul".into(), content: "Isi".into(), content_type: "post".into(),
+        status: "scheduled".into(), scheduled_date: String::new(),
+    };
+    assert!(err(gcc::content_save(&post)).contains("Tanggal jadwal"));
+    post.scheduled_date = "2027-01-05".into();
+    gcc::content_save(&post).unwrap();
+    let id = stub.state()["posts"][0]["ID"].as_str().unwrap().to_string();
+    gcc::content_publish(&id).unwrap();
+
+    // Editing a published post keeps its status.
+    post.id = Some(id.clone());
+    post.status = String::new();
+    post.title = "Judul baru".into();
+    gcc::content_save(&post).unwrap();
+    let now = stub.state()["posts"][0].clone();
+    assert_eq!((now["Title"].as_str(), now["Status"].as_str()), (Some("Judul baru"), Some("published")));
+    gcc::content_delete(&id).unwrap();
+    assert_eq!(gcc::list(Resource::Content).unwrap().len(), 0);
 }

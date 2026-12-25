@@ -8,7 +8,7 @@ import { randomUUID as id } from 'node:crypto';
 
 const USER = { id: id(), name: 'Pemilik Uji', email: 'uji@contoh.id', role: 'superadmin' };
 const PASS = 'rahasia-uji', CODE = '123456';
-const db = { tokens: new Set(), keys: [], invoices: [], items: [], transactions: [], clients: [], licenses: [], failItem: 0, requests: [] };
+const db = { tokens: new Set(), keys: [], invoices: [], items: [], transactions: [], clients: [], licenses: [], projects: [], posts: [], failItem: 0, requests: [] };
 const now = () => new Date().toISOString();
 const dec = n => String(+(+n).toFixed(2));
 const NEXT = { draft: ['sent', 'cancelled'], sent: ['draft', 'approved', 'paid', 'cancelled', 'overdue'], approved: ['draft', 'paid', 'cancelled'], overdue: ['paid', 'cancelled'], paid: [], cancelled: [] };
@@ -79,8 +79,17 @@ const routes = [
   }],
   ['PUT', /^\/licenses\/([^/]+)\/revoke$/, ({ p, b }) => { Object.assign(find(db.licenses, p[1], 'lisensi'), { Status: 'revoked', RevokedReason: b.reason }); return { message: 'lisensi direvoke' }; }],
   ['POST', /^\/licenses\/([^/]+)\/resend$/, ({ p }) => { find(db.licenses, p[1], 'lisensi'); return { message: 'lisensi terkirim' }; }],
-  ['GET', /^\/projects$/, () => [{ ID: id(), Name: 'Project Uji', Description: '', Status: 'active', Priority: 'medium', ContractValue: '1500000', Currency: 'IDR', EndDate: null }]],
-  ['GET', /^\/content\/posts$/, () => null],
+  ['GET', /^\/projects$/, () => [...db.projects].reverse()],
+  ['POST', /^\/projects$/, ({ b }) => { if (!b.name) throw new E(400, 'name wajib diisi'); const p = { ID: id(), Name: b.name, Description: b.description, Status: b.status || 'plan', Priority: b.priority || 'medium', ClientID: b.client_id || null, StartDate: b.start_date || null, EndDate: b.end_date || null, ContractValue: null, Currency: 'IDR' }; db.projects.push(p); return p; }],
+  ['PUT', /^\/projects\/([^/]+)$/, ({ p, b }) => { const v = find(db.projects, p[1], 'project'); for (const [k, f] of [['name', 'Name'], ['description', 'Description'], ['status', 'Status'], ['priority', 'Priority']]) if (b[k]) v[f] = b[k]; Object.assign(v, { ClientID: b.client_id || null, StartDate: b.start_date || null, EndDate: b.end_date || null }); return v; }],
+  ['PATCH', /^\/projects\/([^/]+)\/contract-value$/, ({ p, b }) => { Object.assign(find(db.projects, p[1], 'project'), { ContractValue: b.contract_value == null ? null : dec(b.contract_value), Currency: b.currency }); return {}; }],
+  ['POST', /^\/projects\/([^/]+)\/archive$/, ({ p }) => { find(db.projects, p[1], 'project').Status = 'archived'; return {}; }],
+  ['GET', /^\/content\/posts$/, () => (db.posts.length ? [...db.posts].reverse() : null)],
+  ['POST', /^\/content\/posts$/, ({ b }) => { if (!b.title) throw new E(400, 'title wajib diisi'); const c = { ID: id(), Title: b.title, Content: b.content, ContentType: b.content_type, MediaType: '', Status: b.status || 'draft', ScheduledAt: b.scheduled_at ?? null, PublishedAt: null, CreatedAt: now() }; db.posts.push(c); return c; }],
+  ['GET', /^\/content\/posts\/([^/]+)$/, ({ p }) => ({ post: find(db.posts, p[1], 'konten'), platforms: [] })],
+  ['PUT', /^\/content\/posts\/([^/]+)$/, ({ p, b }) => { const c = find(db.posts, p[1], 'konten'); Object.assign(c, { Content: b.content ?? '', ContentType: b.content_type ?? '', MediaType: b.media_type ?? '' }); if (b.title) c.Title = b.title; if (b.status) c.Status = b.status; if (b.scheduled_at) c.ScheduledAt = b.scheduled_at; return {}; }],
+  ['POST', /^\/content\/posts\/([^/]+)\/publish$/, ({ p }) => { Object.assign(find(db.posts, p[1], 'konten'), { Status: 'published', PublishedAt: now() }); return {}; }],
+  ['DELETE', /^\/content\/posts\/([^/]+)$/, ({ p }) => { db.posts = db.posts.filter(c => c.ID !== p[1]); return {}; }],
 ];
 
 http.createServer((req, res) => {
