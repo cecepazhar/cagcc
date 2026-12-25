@@ -22,7 +22,7 @@ impl Default for HttpClientConfig {
     fn default() -> Self {
         Self {
             slug: "cagcc".to_string(),
-            version: "0.1.0-dev".to_string(),
+            version: "0.1.1-dev".to_string(),
             brand_website: "https://www.cecepazhar.com".to_string(),
             app_identifier: "com.fathforce.cagcc".to_string(),
         }
@@ -107,7 +107,7 @@ mod tests {
         let client = HttpClient::default_client();
         assert_eq!(
             client.user_agent(),
-            "cagcc/0.1.0-dev (+https://www.cecepazhar.com)"
+            "cagcc/0.1.1-dev (+https://www.cecepazhar.com)"
         );
     }
 

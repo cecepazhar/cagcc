@@ -2,6 +2,15 @@
 
 All notable changes to CAGCC will be documented in this file.
 
+## [0.1.1-dev] - 2026-12-25
+### Added
+- GCC server integration: clients, invoices, transactions, licences and billing.
+- Create, edit and archive projects; create, edit, publish and delete content.
+- Pagination and per-page filters on list pages.
+
+### Fixed
+- The sign-in screen shows the real app version.
+
 ## [0.1.0-dev] - 2026-10-04
 ### Added
 - Multi-profile architecture with RBAC permissions and PIN unlock.

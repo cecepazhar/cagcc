@@ -2,7 +2,7 @@
 name = "CAGCC"
 slug = "cagcc"
 bundle_id = "com.fathforce.cagcc"
-version = "0.1.0"
+version = "0.1.1"
 accent_color = "emerald"
 error_prefix = "GCC"
 description = "Sovereign Executive Cockpit & Global Command Center"

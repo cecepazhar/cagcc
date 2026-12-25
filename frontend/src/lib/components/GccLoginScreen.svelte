@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { invoke } from '@tauri-apps/api/core';
   import Logo from './Logo.svelte';
+  import { APP_VERSION } from '$lib/appInfo';
   import { t } from '$lib/i18n/index.svelte';
   import { errorText } from '$lib/errors';
   import { gccLogin, gccLogin2fa } from '$lib/api/gcc';
@@ -82,7 +83,7 @@
     <div class="flex items-center gap-2 pl-1" data-tauri-drag-region>
       <Logo size={20} />
       <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">CAGCC</span>
-      <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">v0.1.0</span>
+      <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">v{APP_VERSION}</span>
     </div>
 
     <!-- Window Controls -->
