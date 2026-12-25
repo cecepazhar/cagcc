@@ -14,6 +14,9 @@ export interface Invoice {
 }
 export interface InvoiceItem { ID: string; Description: string; Qty: number; UnitPrice: string; Total: string }
 export interface InvoiceDetail { invoice: Invoice; items: InvoiceItem[] | null }
+export interface ServiceItem { ID: string; Name: string; Description: string; UnitPrice: string; Unit: string; IsActive: boolean }
+export interface Product { ID: string; SKU: string; Name: string; Price: string; Currency: string; IsActive: boolean }
+export interface CatalogEntry { name: string; price: number | null; kind: 'service' | 'product' }
 export interface Transaction { ID: string; Source: string; Type: 'income' | 'expense'; Category: string; Description: string; Amount: string; TransactionDate: string; Currency: string }
 export interface Client { ID: string; Name: string; Email: string; Phone: string; Company: string; Status: string }
 export interface License {
@@ -65,12 +68,25 @@ export const listLicenses = () => list<License>('licenses');
 export const listProjects = () => list<Project>('projects');
 export const listContent = () => list<ContentPost>('content');
 
+/** Active services and products, offered as invoice item descriptions. */
+export async function listCatalog(): Promise<CatalogEntry[]> {
+  const [services, products] = await Promise.all([list<ServiceItem>('services'), list<Product>('products')]);
+  return toCatalog(services, products);
+}
+/** Invoices are in IDR, so a price in another currency is not filled in. */
+export function toCatalog(services: ServiceItem[], products: Product[]): CatalogEntry[] {
+  return [
+    ...services.filter((s) => s.IsActive).map((s) => ({ name: s.Name, price: Number(s.UnitPrice), kind: 'service' as const })),
+    ...products.filter((p) => p.IsActive).map((p) => ({ name: p.Name, price: (p.Currency || 'IDR') === 'IDR' ? Number(p.Price) : null, kind: 'product' as const }))
+  ];
+}
+
+export const getInvoicePublicLink = (id: string) => invoke<string>('gcc_invoice_public_link', { id });
 export const getInvoice = (id: string) => invoke<InvoiceDetail>('gcc_invoice_get', { id });
 export const saveInvoice = (input: InvoiceInput) => invoke<InvoiceDetail>('gcc_invoice_save', { input });
 export const setInvoiceStatus = (id: string, status: InvoiceStatus) => invoke<Invoice>('gcc_invoice_status', { id, status });
 export const deleteInvoice = (id: string) => invoke<void>('gcc_invoice_delete', { id });
 export const downloadInvoicePdf = (id: string, path: string) => invoke<void>('gcc_invoice_pdf', { id, path });
-export const invoicePublicUrl = (id: string) => invoke<string>('gcc_invoice_public_url', { id });
 export const saveTransaction = (input: TransactionInput) => invoke<Transaction>('gcc_transaction_save', { input });
 export const deleteTransaction = (id: string) => invoke<void>('gcc_transaction_delete', { id });
 export const saveClient = (input: ClientInput) => invoke<Client>('gcc_client_save', { input });

@@ -56,6 +56,7 @@ const routes = [
     return v;
   }],
   ['GET', /^\/finance\/invoices\/([^/]+)\/download$/, ({ p }) => { find(db.invoices, p[1], 'invoice'); return Buffer.from('%PDF-1.4\n% stub\n%%EOF\n'); }],
+  ['POST', /^\/finance\/invoices\/([^/]+)\/public-token$/, ({ p }) => { const v = find(db.invoices, p[1], 'invoice'); v.PublicToken = `tok${db.requests.length}`; return { public_token: v.PublicToken }; }],
   ['GET', /^\/finance\/transactions$/, () => [...db.transactions].sort((a, b) => b.TransactionDate.localeCompare(a.TransactionDate))],
   ['POST', /^\/finance\/transactions$/, ({ b }) => { if (!rfc(b.transaction_date)) throw new E(400, 'transaction_date harus format RFC3339'); const t = { ID: id(), Source: 'manual', Type: b.type, Category: b.category, Description: b.description, Amount: dec(b.amount), TransactionDate: b.transaction_date, Currency: 'IDR' }; db.transactions.push(t); return t; }],
   ['GET', /^\/finance\/transactions\/([^/]+)$/, ({ p }) => find(db.transactions, p[1], 'transaksi')],
@@ -72,7 +73,7 @@ const routes = [
     const old = db.licenses.find(l => l.SourceChannel === b.channel && l.ChannelOrderID === b.channel_order_id);
     if (old) return { success: true, already_processed: true, license_key: old.LicenseKey, product_sku: old.ProductSKU, plan_tier: old.PlanTier, customer_email: old.CustomerEmail };
     const founder = b.license_type === 'founder';
-    if (!founder && !['CATERM', 'CAMARK', 'CASHELL'].includes(b.product_sku)) throw new E(400, 'product_sku wajib diisi: CATERM, CAMARK, atau CASHELL');
+    if (!founder && !['CATERM', 'CAMARK', 'CASHELL', 'CALAKON', 'CASTUDIO', 'CASTUDIO_CALAKON'].includes(b.product_sku)) throw new E(400, 'product_sku wajib diisi: CATERM, CAMARK, CASHELL, CALAKON, CASTUDIO, atau CASTUDIO_CALAKON');
     const l = { ID: id(), LicenseKey: `UJI-${id().slice(0, 13).toUpperCase()}`, ProductSKU: b.product_sku, CustomerName: b.customer_name, CustomerEmail: b.customer_email, CustomerPhone: b.customer_phone, PlanTier: b.plan_tier, SourceChannel: b.channel, ChannelOrderID: b.channel_order_id, Status: 'active', MaxDevices: founder ? 7 : 1, ExpiresAt: null, CreatedAt: now() };
     db.licenses.push(l); db.transactions.push({ ID: id(), Source: 'license_sale', Type: 'income', Category: 'Software License', Description: `License ${l.ProductSKU}`, Amount: dec(b.net_amount), TransactionDate: now(), Currency: b.currency });
     return { success: true, license_key: l.LicenseKey, product_sku: l.ProductSKU, plan_tier: l.PlanTier, max_devices: l.MaxDevices, customer_email: l.CustomerEmail, member_account: { email: l.CustomerEmail, created: true, initial_password: 'sekali-lihat', login_url: 'https://member.contoh.id' }, member_account_error: '' };

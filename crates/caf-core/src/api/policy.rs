@@ -291,11 +291,6 @@ pub const COMMAND_POLICIES: &[CommandPolicy] = &[
         policy: Policy::Session,
         returns_list: false,
     },
-    CommandPolicy {
-        name: "gcc_invoice_public_url",
-        policy: Policy::Session,
-        returns_list: false,
-    },
     // GCC server
     CommandPolicy {
         name: "gcc_login",
@@ -339,6 +334,11 @@ pub const COMMAND_POLICIES: &[CommandPolicy] = &[
     },
     CommandPolicy {
         name: "gcc_invoice_delete",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "gcc_invoice_public_link",
         policy: Policy::Session,
         returns_list: false,
     },

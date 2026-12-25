@@ -8,12 +8,13 @@
   import Dialog from '$lib/components/gcc/Dialog.svelte';
   import Pager from '$lib/components/Pager.svelte';
   import ShortenDialog from '$lib/components/ShortenDialog.svelte';
+  import { copyText } from '$lib/utils/clipboard';
   import { distinct, pageRows } from '$lib/paging';
   import { day, matches, money } from '$lib/components/gcc/format';
   import {
     LIST_LIMIT, NEXT_STATUS, addDays, canDeleteInvoice, canEditInvoice, dayOf, deleteInvoice, deleteTransaction, downloadInvoicePdf, financeSummary, getInvoice,
-    invoicePublicUrl, isLate, isManual, listClients, listInvoices, listTransactions, nextInvoiceNumber, saveInvoice, saveTransaction, setInvoiceStatus, today,
-    type Client, type Invoice, type InvoiceInput, type InvoiceItem, type InvoiceStatus, type Transaction, type TransactionInput
+    getInvoicePublicLink, isLate, isManual, listCatalog, listClients, listInvoices, listTransactions, nextInvoiceNumber, saveInvoice, saveTransaction, setInvoiceStatus, today,
+    type CatalogEntry, type Client, type Invoice, type InvoiceInput, type InvoiceItem, type InvoiceStatus, type Transaction, type TransactionInput
   } from '$lib/api/gcc';
 
   let page: GccPage;
@@ -28,6 +29,7 @@
   let invoices = $state.raw<Invoice[]>([]);
   let transactions = $state.raw<Transaction[]>([]);
   let clients = $state.raw<Client[]>([]);
+  let catalog = $state.raw<CatalogEntry[]>([]);
   let form = $state<InvoiceInput | null>(null);
   let savedItems = $state.raw<InvoiceItem[]>([]);
   let txForm = $state<TransactionInput | null>(null);
@@ -47,11 +49,27 @@
   const hasItems = $derived(!!form && (form.items.length > 0 || savedItems.length > 0));
 
   function fail(e: unknown) { if (!handleAuthError(e)) showToast(errorText(e), 'error'); }
+  // Loaded when the form opens; without it the description can still be typed.
+  function loadCatalog() { listCatalog().then((c) => (catalog = c)).catch(fail); }
+  /** Picking a catalog name fills in its price. */
+  function pickItem(item: InvoiceInput['items'][number]) {
+    const price = catalog.find((c) => c.name === item.description)?.price;
+    if (price != null) item.unit_price = price;
+  }
+  async function copyLink(i: Invoice) {
+    try {
+      const link = await getInvoicePublicLink(i.ID);
+      if (await copyText(link)) showToast(t('gcc.linkCopied'), 'success');
+      else showToast(link, 'info');
+    } catch (e) { fail(e); }
+  }
   function newInvoice() {
+    loadCatalog();
     savedItems = [];
     form = { id: null, number: nextInvoiceNumber(invoices), client_name: '', amount: 0, tax: 0, issue_date: today(), due_date: addDays(today(), 7), notes: '', items: [{ description: '', qty: 1, unit_price: 0 }] };
   }
   async function editInvoice(i: Invoice) {
+    loadCatalog();
     try {
       const d = await getInvoice(i.ID), v = d.invoice;
       savedItems = d.items ?? [];
@@ -72,7 +90,7 @@
     } catch (e) { fail(e); }
   }
   async function shortLink(i: Invoice) {
-    try { share = { destination: await invoicePublicUrl(i.ID), title: `Invoice ${i.Number}` }; } catch (e) { fail(e); }
+    try { share = { destination: await getInvoicePublicLink(i.ID), title: `Invoice ${i.Number}` }; } catch (e) { fail(e); }
   }
   function askStatus(i: Invoice, s: InvoiceStatus) {
     ask = { title: `${i.Number}: ${t(`gcc.status.${s}`)}`, body: s === 'paid' ? t('gcc.paidBody', { total: money(i.Total) }) : s === 'cancelled' ? t('gcc.cancelledBody') : s === 'sent' ? t('gcc.sentBody') : t('gcc.statusBody'), action: t('gcc.setStatus', { s: t(`gcc.status.${s}`) }), danger: s === 'cancelled', run: () => setInvoiceStatus(i.ID, s) };
@@ -122,6 +140,7 @@
                 {:else}<span class="tag {tone(i.Status)}">{t(`gcc.status.${i.Status}`)}</span>{/if}</td>
               <td class="num">{money(i.Total)}</td>
               <td class="acts"><button class="link" onclick={() => pdf(i)}>PDF</button>
+                <button class="link" onclick={() => copyLink(i)}>{t('gcc.copyLink')}</button>
                 <button class="link" onclick={() => shortLink(i)}>{t('bit.invoiceLink')}</button>
                 {#if canEditInvoice(i)}<button class="link" onclick={() => editInvoice(i)}>{t('gcc.edit')}</button>{/if}
                 {#if canDeleteInvoice(i)}<button class="link danger" onclick={() => (ask = { title: t('gcc.deleteInvoice', { n: i.Number }), body: t('gcc.deleteInvoiceBody'), action: t('gcc.delete'), danger: true, run: () => deleteInvoice(i.ID) })}>{t('gcc.delete')}</button>{/if}</td>
@@ -163,12 +182,13 @@
           {#if savedItems.length}<span class="soft">{t('gcc.itemsLocked')}</span>{/if}
           {#each form.items as item, n}
             <div class="items">
-              <input bind:value={item.description} placeholder={t('gcc.description')} aria-label={t('gcc.description')} required />
+              <input bind:value={item.description} list="gcc-catalog" oninput={() => pickItem(item)} placeholder={t('gcc.description')} aria-label={t('gcc.description')} required />
               <input type="number" min="1" step="1" bind:value={item.qty} aria-label={t('gcc.qty')} required />
               <input type="number" min="0" step="any" bind:value={item.unit_price} aria-label={t('gcc.price')} required />
               <button type="button" class="link danger" onclick={() => form!.items.splice(n, 1)}>{t('gcc.remove')}</button>
             </div>
           {/each}
+          <datalist id="gcc-catalog">{#each catalog as c}<option value={c.name} label={`${t(`gcc.${c.kind}`)}${c.price != null ? ` · ${money(c.price)}` : ''}`}></option>{/each}</datalist>
           <div><button type="button" class="link" onclick={() => form!.items.push({ description: '', qty: 1, unit_price: 0 })}>{t('gcc.addItem')}</button></div>
         </div>
         {#if hasItems}<div><span class="soft">{t('gcc.subtotal')}</span><br /><b>{money(newTotal)}</b></div>

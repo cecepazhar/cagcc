@@ -472,11 +472,6 @@ pub async fn bitmyid_shorten(destination: String, slug: Option<String>, title: S
     run_blocking(move || bitmyid::shorten(&destination, slug.as_deref(), &title)).await
 }
 
-#[tauri::command]
-pub async fn gcc_invoice_public_url(id: String) -> Result<String, CafError> {
-    run_blocking(move || gcc::invoice_public_url(&id)).await
-}
-
 // GCC server commands (accounting, clients and licences live on gcc.fathforce.com)
 #[tauri::command]
 pub async fn gcc_login(email: String, password: String, remember: bool) -> Result<gcc::LoginOutcome, CafError> {
@@ -521,6 +516,11 @@ pub async fn gcc_invoice_status(id: String, status: String) -> Result<serde_json
 #[tauri::command]
 pub async fn gcc_invoice_delete(id: String) -> Result<(), CafError> {
     run_blocking(move || gcc::invoice_delete(&id)).await
+}
+
+#[tauri::command]
+pub async fn gcc_invoice_public_link(id: String) -> Result<String, CafError> {
+    run_blocking(move || gcc::invoice_public_link(&id)).await
 }
 
 #[tauri::command]

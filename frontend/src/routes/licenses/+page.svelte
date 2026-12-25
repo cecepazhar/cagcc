@@ -10,7 +10,7 @@
   import { LIST_LIMIT, issueLicense, listLicenses, resendLicense, revokeLicense, today, type IssuedLicense, type License, type LicenseInput } from '$lib/api/gcc';
 
   // What the server can issue by hand today; any other product is refused there.
-  const PRODUCTS = [['CATERM', 'CATerm'], ['CAMARK', 'CAMark'], ['CASHELL', 'CAShell'], ['FOUNDER', 'Founder All-Package']];
+  const PRODUCTS = [['CATERM', 'CATerm'], ['CAMARK', 'CAMark'], ['CASHELL', 'CAShell'], ['CALAKON', 'CALakon Pro'], ['CASTUDIO', 'CAStudio Pro'], ['CASTUDIO_CALAKON', 'CAStudio Pro + CALakon Pro'], ['FOUNDER', 'Founder All-Package']];
   let page: GccPage;
   let licenses = $state.raw<License[]>([]);
   let query = $state('');

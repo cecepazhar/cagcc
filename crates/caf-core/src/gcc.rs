@@ -74,6 +74,8 @@ pub enum Resource {
     Licenses,
     Projects,
     Content,
+    Services,
+    Products,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -494,6 +496,8 @@ pub fn list(resource: Resource) -> Result<Vec<Value>, CafError> {
         Resource::Licenses => "/licenses",
         Resource::Projects => "/projects",
         Resource::Content => "/content/posts",
+        Resource::Services => "/finance/services",
+        Resource::Products => "/products",
     };
     let limit = match resource {
         Resource::Content => CONTENT_LIMIT,
@@ -607,6 +611,22 @@ pub fn invoice_save(input: &InvoiceInput) -> Result<Value, CafError> {
     invoice_get(id)
 }
 
+/// The customer-facing page of an invoice. An invoice without a token gets one; an existing
+/// token is kept, because replacing it would break links already shared.
+pub fn invoice_public_link(id: &str) -> Result<String, CafError> {
+    let detail = invoice_get(id)?;
+    let mut token = text(detail.get("invoice").unwrap_or(&Value::Null), "PublicToken");
+    if token.is_empty() {
+        let path = format!("/finance/invoices/{id}/public-token");
+        token = text(&call("POST", &path, None)?, "public_token");
+    }
+    // The token goes into a URL the user hands to someone else.
+    if token.is_empty() || !token.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err(io_err("GCC tidak memberi link publik untuk invoice ini"));
+    }
+    Ok(format!("{}/p/inv/{token}", base_url()?))
+}
+
 pub fn invoice_status(id: &str, status: &str) -> Result<Value, CafError> {
     let path = format!("/finance/invoices/{}/status", id_ok(id)?);
     call("POST", &path, Some(&json!({"status": status, "note": "CAGCC"})))
@@ -614,16 +634,6 @@ pub fn invoice_status(id: &str, status: &str) -> Result<Value, CafError> {
 
 pub fn invoice_delete(id: &str) -> Result<(), CafError> {
     call("DELETE", &format!("/finance/invoices/{}", id_ok(id)?), None).map(|_| ())
-}
-
-/// The client-facing page of an invoice; anyone holding the address can open it.
-pub fn invoice_public_url(id: &str) -> Result<String, CafError> {
-    let detail = invoice_get(id)?;
-    let token = text(detail.get("invoice").unwrap_or(&Value::Null), "PublicToken");
-    if token.is_empty() || !token.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
-        return Err(invalid("Invoice ini belum punya tautan publik di GCC"));
-    }
-    Ok(format!("{}/p/inv/{token}", base_url()?))
 }
 
 /// Saves the server-rendered PDF to a path the user picked.

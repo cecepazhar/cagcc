@@ -70,7 +70,6 @@ const COMMANDS: &[&str] = &[
     "bitmyid_login",
     "bitmyid_logout",
     "bitmyid_shorten",
-    "gcc_invoice_public_url",
     // GCC server
     "gcc_login",
     "gcc_login_2fa",
@@ -82,6 +81,7 @@ const COMMANDS: &[&str] = &[
     "gcc_invoice_status",
     "gcc_invoice_delete",
     "gcc_invoice_pdf",
+    "gcc_invoice_public_link",
     "gcc_transaction_save",
     "gcc_transaction_delete",
     "gcc_client_save",
