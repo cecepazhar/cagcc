@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-license-revoke"
+description = "Enables the gcc_license_revoke command without any pre-configured scope."
+commands.allow = ["gcc_license_revoke"]
+
+[[permission]]
+identifier = "deny-gcc-license-revoke"
+description = "Denies the gcc_license_revoke command without any pre-configured scope."
+commands.deny = ["gcc_license_revoke"]

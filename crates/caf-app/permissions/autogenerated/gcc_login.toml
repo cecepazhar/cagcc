@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-login"
+description = "Enables the gcc_login command without any pre-configured scope."
+commands.allow = ["gcc_login"]
+
+[[permission]]
+identifier = "deny-gcc-login"
+description = "Denies the gcc_login command without any pre-configured scope."
+commands.deny = ["gcc_login"]

@@ -214,7 +214,7 @@
   {:else if filteredNotes.length === 0}
     <EmptyState
       title={t('notes.noNotes')}
-      description={t('notes.subtitle')}
+      description={t('notes.noNotesBody')}
       icon="notes"
       actionLabel={t('notes.addNote')}
       onaction={openAddModal}

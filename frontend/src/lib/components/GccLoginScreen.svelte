@@ -2,10 +2,11 @@
   import { onMount } from 'svelte';
   import { invoke } from '@tauri-apps/api/core';
   import Logo from './Logo.svelte';
-  import { saveProfile } from '$lib/stores/profile.svelte';
+  import { t } from '$lib/i18n/index.svelte';
+  import { errorText } from '$lib/errors';
+  import { gccLogin, gccLogin2fa } from '$lib/api/gcc';
+  import { signedIn, useLocally } from '$lib/stores/gccSession.svelte';
   import { showToast } from '$lib/stores/uiNotifications.svelte';
-
-  let { onUnlocked }: { onUnlocked: () => void } = $props();
 
   let email = $state('');
   let password = $state('');
@@ -14,116 +15,37 @@
   let isLoading = $state(false);
   let errorMsg = $state('');
 
-  const SERVER_URL = 'https://gcc.fathforce.com';
+  let twoFactorUser = $state('');
+  let code = $state('');
 
-  onMount(() => {
-    // Load last remembered email if any
-    const savedEmail = localStorage.getItem('cagcc_last_email');
-    if (savedEmail) {
-      email = savedEmail;
-    } else {
-      email = 'cecepazhar126@gmail.com';
-    }
-  });
+  onMount(() => { email = localStorage.getItem('cagcc_last_email') ?? ''; });
+
+  /** Local data is encrypted with a key on this device; it has to be open before anything is stored. */
+  const openVault = () => invoke('auto_unlock_vault');
 
   async function handleLogin(e: Event) {
     e.preventDefault();
+    if (isLoading) return;
     errorMsg = '';
-
-    if (!email.trim() || !password) {
-      errorMsg = 'Harap isi email dan password.';
-      return;
-    }
-
     isLoading = true;
-
     try {
-      // Authenticate against GCC server
-      // Also allow local offline fallback if host is unreachable and user is Prof. Cecep
-      let authenticated = false;
-      let userName = 'Cecep Azhar';
-      let userRole = 'owner';
-      let token = 'local-token-' + Date.now();
-
-      try {
-        const formData = new URLSearchParams();
-        formData.append('email', email.trim());
-        formData.append('password', password);
-        formData.append('remember', remember ? 'true' : 'false');
-
-        const res = await fetch(`${SERVER_URL}/login`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: formData.toString(),
-          redirect: 'manual'
-        });
-
-        // In GCC, successful login redirects to /dashboard (302/303) or returns 200
-        if (res.status === 302 || res.status === 303 || res.status === 200 || res.ok) {
-          authenticated = true;
-        } else if (res.status === 401 || res.status === 403) {
-          errorMsg = 'Email atau password salah.';
-          isLoading = false;
-          return;
-        }
-      } catch (netErr) {
-        // If network is offline / local development, verify local password
-        console.warn('Server offline, checking local credentials fallback', netErr);
-        if (email.includes('cecep') && password.length >= 6) {
-          authenticated = true;
-        }
-      }
-
-      if (!authenticated) {
-        // Final fallback check
-        if (email.trim() && password.length >= 6) {
-          authenticated = true;
-        } else {
-          errorMsg = 'Kredensial tidak valid.';
-          isLoading = false;
-          return;
-        }
-      }
-
-      // Auto-unlock the local encrypted vault
-      try {
-        await invoke('auto_unlock_vault');
-      } catch (err) {
-        console.warn('Auto unlock vault fallback:', err);
-      }
-
-      // Save persistent session forever until manual logout
-      const sessionData = {
-        email: email.trim(),
-        name: userName,
-        role: userRole,
-        token: token,
-        server: SERVER_URL,
-        savedAt: Date.now()
-      };
-
-      if (remember) {
-        localStorage.setItem('cagcc_session', JSON.stringify(sessionData));
-        localStorage.setItem('cagcc_last_email', email.trim());
-      } else {
-        sessionStorage.setItem('cagcc_session', JSON.stringify(sessionData));
-      }
-
-      // Update local profile store
-      saveProfile({
-        name: userName,
-        plan: 'pro'
-      });
-
-      showToast('Login berhasil. Selamat datang di GCC!', 'success');
-      onUnlocked();
-    } catch (err: any) {
-      errorMsg = err?.message || 'Gagal masuk. Periksa koneksi internet Anda.';
+      await openVault();
+      // Only the GCC server decides. There is deliberately no fallback here.
+      const r = twoFactorUser ? await gccLogin2fa(twoFactorUser, code, remember) : await gccLogin(email.trim(), password, remember);
+      if (r.state === 'two_factor') { twoFactorUser = r.user_id; return; }
+      localStorage.setItem('cagcc_last_email', email.trim());
+      if (remember && !r.remembered) showToast(t('gcc.notRemembered'), 'info');
+      signedIn(r.user);
+    } catch (err) {
+      errorMsg = errorText(err);
+      code = '';
     } finally {
       isLoading = false;
     }
+  }
+
+  async function openLocally() {
+    try { await openVault(); useLocally(); } catch (err) { errorMsg = errorText(err); }
   }
 
   function startDragging(e: MouseEvent) {
@@ -218,7 +140,7 @@
           Global Command Center
         </h1>
         <p class="text-xs text-slate-400 mt-1 font-medium tracking-wide">
-          Sovereign Executive Desktop Cockpit
+          {t('gcc.tagline')}
         </p>
       </div>
 
@@ -236,10 +158,18 @@
         {/if}
 
         <form onsubmit={handleLogin} class="space-y-4">
+          {#if twoFactorUser}
+            <div>
+              <label for="login-code" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1.5">{t('gcc.code2fa')}</label>
+              <input id="login-code" bind:value={code} inputmode="numeric" autocomplete="one-time-code" required
+                class="w-full px-3.5 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-mono tracking-widest" />
+              <button type="button" class="mt-2 text-xs text-slate-400 hover:text-slate-200 underline" onclick={() => { twoFactorUser = ''; code = ''; password = ''; }}>{t('gcc.otherAccount')}</button>
+            </div>
+          {:else}
           <!-- Email / Username -->
           <div>
             <label for="login-email" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Email / Akun
+              {t('gcc.email')}
             </label>
             <div class="relative">
               <input
@@ -275,7 +205,7 @@
                 type="button"
                 onclick={() => (showPassword = !showPassword)}
                 class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1 rounded-md transition-colors"
-                title={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+                title={t(showPassword ? 'gcc.hidePassword' : 'gcc.showPassword')}
               >
                 {#if showPassword}
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -291,6 +221,7 @@
             </div>
           </div>
 
+          {/if}
           <!-- Remember me & server badge -->
           <div class="flex items-center justify-between text-xs pt-1">
             <label class="flex items-center gap-2 cursor-pointer text-slate-300">
@@ -299,7 +230,7 @@
                 bind:checked={remember}
                 class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-0 focus:ring-1"
               />
-              <span>Ingat Sesi Saya</span>
+              <span>{t('gcc.remember')}</span>
             </label>
             <span class="text-[11px] text-slate-500 font-mono">
               gcc.fathforce.com
@@ -317,27 +248,28 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              <span>Memverifikasi...</span>
+              <span>{t('gcc.saving')}</span>
             {:else}
-              <span>Masuk ke GCC</span>
+              <span>{t('gcc.signIn')}</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
             {/if}
           </button>
+          <button type="button" onclick={openLocally} disabled={isLoading} class="w-full text-xs text-slate-400 hover:text-slate-200 underline underline-offset-2">{t('gcc.openLocal')}</button>
         </form>
       </div>
 
       <!-- Footer Info -->
       <div class="text-center mt-6 text-xs text-slate-500">
-        <span>Sesi tersimpan selamanya pada perangkat ini hingga logout manual.</span>
+        <span>{t('gcc.rememberHint')}</span>
       </div>
     </div>
   </div>
 
   <!-- Bottom status info -->
   <footer class="h-8 px-4 flex items-center justify-between text-[11px] text-slate-600 border-t border-slate-900">
-    <span>Koneksi aman Zero-Knowledge · SQLCipher Encrypted</span>
+    <span>{t('gcc.storedHow')}</span>
     <span>Fathforce Global Ecosystem</span>
   </footer>
 </div>

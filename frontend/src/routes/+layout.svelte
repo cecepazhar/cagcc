@@ -15,7 +15,8 @@
   import { checkForUpdates } from '$lib/stores/updater.svelte';
   import { lockVault } from '$lib/api/vault';
   import { APP_VERSION, APP_NAME } from '$lib/appInfo';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import { goto } from '$app/navigation';
   import { invoke } from '@tauri-apps/api/core';
   import { t } from '$lib/i18n/index.svelte';
   import HeaderQuickControls from '$lib/components/HeaderQuickControls.svelte';
@@ -30,9 +31,17 @@
   import AllMenusSheet from '$lib/components/AllMenusSheet.svelte';
   import { getAmbientStore } from '$lib/stores/ambient.svelte';
   import { getPro } from '$lib/stores/pro.svelte';
+  import { askSignIn, getGcc, restoreSession, signOut } from '$lib/stores/gccSession.svelte';
 
   let isCollapsed = $state(false);
-  let isVaultUnlocked = $state(false);
+  const gcc = getGcc();
+  const isVaultUnlocked = $derived(gcc.inside);
+  // Notes lives at "/"; after signing in, start where the GCC data is.
+  $effect(() => {
+    if (gcc.inside && untrack(() => page.route.id) === '/') {
+      goto(untrack(() => gcc.status) === 'local' ? '/env' : '/dashboard', { replaceState: true });
+    }
+  });
   let mobileDrawerOpen = $state(false);
   let allMenusSheetOpen = $state(false);
   let pendingCrashReport = $state<ScrubbedCrashReport | null>(null);
@@ -77,28 +86,8 @@
   onMount(() => {
     initTheme();
 
-    // Check for persistent saved session
-    const storedSession = localStorage.getItem('cagcc_session') || sessionStorage.getItem('cagcc_session');
-    if (storedSession) {
-      // Auto-unlock the vault from the local secure key
-      invoke('auto_unlock_vault')
-        .then((unlocked) => {
-          isVaultUnlocked = unlocked;
-        })
-        .catch(() => {
-          // If auto-unlock fails, fall back to showing login screen
-          isVaultUnlocked = false;
-        });
-    } else {
-      // No saved session — check vault state or keep locked for login screen
-      invoke<boolean>('is_vault_unlocked')
-        .then((unlocked) => {
-          isVaultUnlocked = unlocked;
-        })
-        .catch(() => {
-          isVaultUnlocked = false;
-        });
-    }
+    // The vault key lives on this device; whether we are signed in is up to the GCC server.
+    invoke('auto_unlock_vault').then(restoreSession).catch(askSignIn);
 
     getPendingCrashReport()
       .then((report) => {
@@ -109,12 +98,9 @@
     checkForUpdates().catch(() => {});
   });
 
-  async function handleLock() {
-    // Manual logout removes persistent session completely
-    localStorage.removeItem('cagcc_session');
-    sessionStorage.removeItem('cagcc_session');
+  async function handleSignOut() {
+    if (!(await signOut())) showToast(t('gcc.keyLeft'), 'info');
     await lockVault();
-    isVaultUnlocked = false;
   }
 
   function toggleSidebar() {
@@ -152,11 +138,13 @@
 
 <NotificationCenter />
 {#if isVaultUnlocked}
-  <CommandPalette onLock={handleLock} />
+  <CommandPalette />
 {/if}
 
-{#if !isVaultUnlocked}
-  <GccLoginScreen onUnlocked={() => (isVaultUnlocked = true)} />
+{#if gcc.status === 'checking'}
+  <div class="fixed inset-0 flex items-center justify-center bg-[#080b11] text-sm text-slate-400" role="status">{t('gcc.checking')}</div>
+{:else if !isVaultUnlocked}
+  <GccLoginScreen />
 {:else}
   <!-- Shell: Unified seamless background (Title bar and sidebar share the background with no dividing line cut) -->
   <div class="flex flex-col h-screen bg-neutral-100 dark:bg-[#0e0e0e] text-neutral-800 dark:text-neutral-300 font-sans transition-colors duration-150 pb-[env(safe-area-inset-bottom,0px)] select-none">
@@ -203,8 +191,8 @@
       <!-- Right: Unified Header Controls (Live dot, Workspace, Quick Controls, Notifications, Window Controls) -->
       <div class="flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 shrink-0" data-tauri-drag-region>
         <!-- 1. Live Pulse Dot Indicator -->
-        <div class="hidden sm:flex items-center px-1 py-1 shrink-0" title={"Zero-Knowledge Encrypted Vault Active"}>
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.8)]"></span>
+        <div class="hidden sm:flex items-center px-1 py-1 shrink-0" role="img" title={t(`gcc.conn.${gcc.status}`)} aria-label={t(`gcc.conn.${gcc.status}`)}>
+          <span class="w-1.5 h-1.5 rounded-full {gcc.status === 'online' ? 'bg-emerald-500' : gcc.status === 'offline' ? 'bg-amber-400' : 'bg-neutral-400'}"></span>
         </div>
 
         <!-- 2. Workspace Menu Icon -->
@@ -309,7 +297,7 @@
 
         <!-- Profile & Settings Footer -->
         <div class="p-2 space-y-1">
-          <ProfileMenu collapsed={isCollapsed} onLock={handleLock} onSignOut={() => {}} />
+          <ProfileMenu collapsed={isCollapsed} onSignOut={handleSignOut} />
         </div>
       </aside>
 

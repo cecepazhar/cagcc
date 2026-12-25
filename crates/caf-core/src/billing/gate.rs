@@ -5,9 +5,33 @@ use super::store;
 use super::token::verify_and_parse_token;
 use crate::error::{CafError, ProError};
 
+/// Pro without a licence, for the owner's personal build (see [`crate::pro::OWNER_BUILD`]).
+pub fn owner_state() -> EffectiveState {
+    EffectiveState {
+        tier: EffectiveTier::Pro,
+        billing_type: "lifetime".to_string(),
+        is_pro: true,
+        expires_at: None,
+        grace_until: None,
+        warning: None,
+    }
+}
+
+/// Guard for Pro features: always open in the owner's build, otherwise needs a valid entitlement.
+pub fn require_pro(
+    public_keys: &[(String, String)],
+    product_code: &str,
+    now_unix: u64,
+) -> Result<EffectiveState, CafError> {
+    if crate::pro::OWNER_BUILD {
+        return Ok(owner_state());
+    }
+    require_entitlement(public_keys, product_code, now_unix)
+}
+
 /// Checks if the current cached billing state grants access to a Pro feature.
 /// Returns Ok(EffectiveState) if Pro or ProGrace, otherwise returns Err(ProError::FeatureLocked).
-pub fn require_pro(
+pub fn require_entitlement(
     public_keys: &[(String, String)],
     product_code: &str,
     now_unix: u64,

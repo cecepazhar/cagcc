@@ -34,6 +34,7 @@ pub mod dual_split;
 pub mod env_hub;
 pub mod error;
 pub mod feedback;
+pub mod gcc;
 pub mod http;
 pub mod keyring;
 pub mod migrations;

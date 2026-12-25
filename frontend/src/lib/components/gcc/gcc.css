@@ -1,0 +1,50 @@
+.gcc { --surface: #fff; --edge: #e5e5e5; --soft: #636363; display: grid; gap: 20px; container-type: inline-size; }
+html.dark .gcc { --surface: #1c1c1c; --edge: #303030; --soft: #a3a3a3; color-scheme: dark; }
+.gcc p { margin: 0; }
+.gcc .soft { color: var(--soft); font-size: 12px; }
+.gcc .panel { background: var(--surface); border: 1px solid var(--edge); border-radius: 12px; }
+.gcc .empty { padding: 40px 24px; display: grid; gap: 10px; justify-items: center; text-align: center; font-size: 14px; }
+.gcc .alert { border: 1px solid rgb(239 68 68 / 0.4); background: rgb(239 68 68 / 0.1); border-radius: 12px; padding: 10px 16px; font-size: 14px; overflow-wrap: anywhere; }
+.gcc .btn { height: 36px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 10px; font-size: 13px; font-weight: 600; background: var(--surface); white-space: nowrap; }
+.gcc .btn:hover { filter: brightness(1.12); }
+.gcc .btn:disabled { opacity: 0.55; }
+.gcc .btn.primary { background: #047857; border-color: #047857; color: #fff; }
+.gcc .btn.danger { color: #dc2626; }
+html.dark .gcc .btn.danger { color: #f87171; }
+.gcc .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.gcc .tiles > div { padding: 14px 16px; }
+.gcc .tiles b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.gcc .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gcc .bar .grow, .gcc .bar .end { margin-left: auto; }
+.gcc .tab { padding: 8px 12px; border-bottom: 2px solid transparent; font-size: 14px; color: var(--soft); }
+.gcc .tab[aria-selected='true'] { border-color: currentColor; font-weight: 600; color: inherit; }
+.gcc .scroll { overflow-x: auto; }
+.gcc table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.gcc th { text-align: left; font-size: 12px; font-weight: 600; color: var(--soft); white-space: nowrap; }
+.gcc th, .gcc td { padding: 10px 12px; border-top: 1px solid var(--edge); vertical-align: middle; }
+.gcc thead th { border-top: 0; }
+.gcc .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gcc .acts { text-align: right; white-space: nowrap; }
+.gcc .link { font-size: 13px; color: #0369a1; padding: 4px 6px; }
+.gcc .link:hover { text-decoration: underline; }
+.gcc .link.danger { color: #dc2626; }
+html.dark .gcc .link { color: #38bdf8; }
+html.dark .gcc .link.danger { color: #f87171; }
+.gcc .mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; user-select: text; }
+.gcc .tag { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.gcc .tag::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #a3a3a3; }
+.gcc .tag.good::before { background: #10b981; }
+.gcc .tag.wait::before { background: #fbbf24; }
+.gcc .tag.bad::before { background: #ef4444; }
+.gcc input, .gcc select, .gcc textarea { width: 100%; min-height: 36px; padding: 7px 10px; font-size: 14px; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); color: inherit; user-select: text; }
+.gcc input.search { width: 240px; max-width: 100%; }
+.gcc label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; align-content: start; }
+.gcc .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.gcc .wide { grid-column: 1 / -1; }
+.gcc .items > :last-child { min-width: 52px; }
+.gcc .items { display: grid; grid-template-columns: minmax(0, 1fr) 70px 140px auto; gap: 8px; align-items: center; }
+.gcc dialog { margin: auto; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; border: 1px solid var(--edge); border-radius: 16px; background: var(--surface); color: inherit; padding: 22px; }
+.gcc dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.gcc dialog h2 { font-size: 17px; font-weight: 600; margin: 0 0 16px; }
+.gcc dialog .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+@container (max-width: 560px) { .gcc .form { grid-template-columns: 1fr; } }

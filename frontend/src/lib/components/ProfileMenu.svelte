@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n/index.svelte';
+  import { getGcc } from '$lib/stores/gccSession.svelte';
   import { goto } from '$app/navigation';
   import ProfileAvatar from './ProfileAvatar.svelte';
   import AboutModal from './AboutModal.svelte';
@@ -8,12 +9,10 @@
 
   let {
     collapsed = false,
-    onLock,
     onSignOut,
     onNavigate
   }: {
     collapsed?: boolean;
-    onLock: () => void;
     onSignOut: () => void;
     /** Called after any menu action, e.g. so the mobile drawer can close itself. */
     onNavigate?: () => void;
@@ -40,6 +39,8 @@
 
   const itemBase = 'w-full flex items-center gap-3 px-3 py-2 text-left transition-colors';
   const itemClass = `${itemBase} text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/60`;
+
+  const gcc = getGcc();
 </script>
 
 <svelte:window
@@ -90,13 +91,6 @@
       </div>
 
       <div class="border-t border-neutral-100 dark:border-neutral-800 py-1">
-        <button type="button" role="menuitem" onclick={() => run(onLock)} class={itemClass}>
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" stroke-width="1.8" /><path stroke-linecap="round" stroke-width="1.8" d="M8 11V7a4 4 0 018 0v4M12 15v2" /></svg>
-          {t('profileMenu.lockScreen')}
-        </button>
-      </div>
-
-      <div class="border-t border-neutral-100 dark:border-neutral-800 py-1">
         <button
           type="button"
           role="menuitem"
@@ -131,7 +125,7 @@
             {planLabel.toUpperCase()}
           </span>
         </span>
-        <span class="block text-[11px] font-mono text-neutral-500 dark:text-neutral-400 truncate">Local Encryption</span>
+        <span class="block text-[11px] font-mono text-neutral-500 dark:text-neutral-400 truncate">{t(`gcc.conn.${gcc.status}`)}</span>
       </span>
       <svg class="w-4 h-4 shrink-0 text-neutral-400 transition-transform {open ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
     {/if}

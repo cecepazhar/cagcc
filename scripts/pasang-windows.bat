@@ -48,6 +48,11 @@ if not exist "%HASIL%" goto gagal
 set "LANGKAH=memasang"
 echo [5/5] Memasang dan membuat pintasan
 if not exist "%DEST%" mkdir "%DEST%"
+rem CAGCC yang masih terbuka mengunci exe-nya; minta tutup dulu, baru timpa.
+tasklist /fi "imagename eq cagcc.exe" 2>nul | find /i "cagcc.exe" >nul && (
+  taskkill /im cagcc.exe >> "%LOG%" 2>&1
+  timeout /t 4 /nobreak >nul
+)
 copy /y "%HASIL%" "%DEST%\cagcc.exe" >> "%LOG%" 2>&1 || goto gagal
 powershell -NoProfile -Command "$w = New-Object -ComObject WScript.Shell; foreach ($d in 'Desktop','Programs') { $s = $w.CreateShortcut((Join-Path ([Environment]::GetFolderPath($d)) 'CAGCC.lnk')); $s.TargetPath = $env:DEST + '\cagcc.exe'; $s.WorkingDirectory = $env:DEST; $s.Save() }" >> "%LOG%" 2>&1 || goto gagal
 

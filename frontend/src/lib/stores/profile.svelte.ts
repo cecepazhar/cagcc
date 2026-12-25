@@ -43,7 +43,7 @@ export function getProfile() {
       return avatar;
     },
     get plan(): Plan {
-      // Pro only when this device holds a valid signed licence (see stores/pro).
+      // Pro in the owner's build, or when this device holds a valid signed licence (see stores/pro).
       return getPro().isPro ? 'pro' : 'free';
     }
   };

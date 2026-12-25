@@ -61,18 +61,11 @@ icon = "tasks"
 description = "Client projects, roadmap, milestones, and deliverables"
 
 [[menus]]
-key = "website"
-label = "Website"
-href = "/website"
-icon = "landing"
-description = "Website status, portal monitoring, and domain management"
-
-[[menus]]
 key = "content"
 label = "Content"
 href = "/content"
 icon = "blog"
-description = "Articles, documentation, and public assets overview"
+description = "Content posts on the GCC server"
 
 [[menus]]
 key = "clients"
@@ -82,11 +75,11 @@ icon = "teams"
 description = "Client directory, accounts, and engagement history"
 
 [[menus]]
-key = "fleet"
-label = "Fleet & Nodes"
-href = "/fleet"
-icon = "monitoring"
-description = "Server nodes, Dokploy, VPS, and service health checks"
+key = "licenses"
+label = "Licenses"
+href = "/licenses"
+icon = "security"
+description = "Issue, resend, and revoke product licences"
 
 [[menus]]
 key = "settings"

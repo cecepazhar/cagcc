@@ -1,6 +1,6 @@
 //! Thin Tauri command bindings for CAGCC.
 
-use caf_core::{CafError, ai, backup, crash, env_hub, feedback, notes, prefs, profiles, vault};
+use caf_core::{CafError, ai, backup, crash, env_hub, feedback, gcc, notes, prefs, profiles, vault};
 
 async fn run_blocking<F, R>(f: F) -> Result<R, CafError>
 where
@@ -405,6 +405,9 @@ pub async fn billing_activate_license(license_key: String) -> Result<(), CafErro
 
 #[tauri::command]
 pub async fn billing_get_effective_state() -> Result<caf_core::billing::state::EffectiveState, CafError> {
+    if caf_core::pro::OWNER_BUILD {
+        return Ok(caf_core::billing::gate::owner_state());
+    }
     let client = billing_client()?;
     run_blocking(move || {
         let (_payload, eff) = client.refresh_entitlement()?;
@@ -446,4 +449,90 @@ pub async fn env_hub_rescan() -> Result<(), CafError> {
 #[tauri::command]
 pub async fn env_hub_project_context(project_id: String) -> Result<String, CafError> {
     run_blocking(move || env_hub::project_context(&project_id)).await
+}
+
+// GCC server commands (accounting, clients and licences live on gcc.fathforce.com)
+#[tauri::command]
+pub async fn gcc_login(email: String, password: String, remember: bool) -> Result<gcc::LoginOutcome, CafError> {
+    run_blocking(move || gcc::login(&email, &password, remember)).await
+}
+
+#[tauri::command]
+pub async fn gcc_login_2fa(user_id: String, code: String, remember: bool) -> Result<gcc::LoginOutcome, CafError> {
+    run_blocking(move || gcc::login_2fa(&user_id, &code, remember)).await
+}
+
+#[tauri::command]
+pub async fn gcc_session() -> Result<gcc::SessionState, CafError> {
+    run_blocking(move || gcc::session()).await
+}
+
+#[tauri::command]
+pub async fn gcc_logout() -> Result<bool, CafError> {
+    run_blocking(move || gcc::logout()).await
+}
+
+#[tauri::command]
+pub async fn gcc_list(resource: gcc::Resource) -> Result<Vec<serde_json::Value>, CafError> {
+    run_blocking(move || gcc::list(resource)).await
+}
+
+#[tauri::command]
+pub async fn gcc_invoice_get(id: String) -> Result<serde_json::Value, CafError> {
+    run_blocking(move || gcc::invoice_get(&id)).await
+}
+
+#[tauri::command]
+pub async fn gcc_invoice_save(input: gcc::InvoiceInput) -> Result<serde_json::Value, CafError> {
+    run_blocking(move || gcc::invoice_save(&input)).await
+}
+
+#[tauri::command]
+pub async fn gcc_invoice_status(id: String, status: String) -> Result<serde_json::Value, CafError> {
+    run_blocking(move || gcc::invoice_status(&id, &status)).await
+}
+
+#[tauri::command]
+pub async fn gcc_invoice_delete(id: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::invoice_delete(&id)).await
+}
+
+#[tauri::command]
+pub async fn gcc_invoice_pdf(id: String, path: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::invoice_pdf(&id, std::path::Path::new(&path))).await
+}
+
+#[tauri::command]
+pub async fn gcc_transaction_save(input: gcc::TransactionInput) -> Result<serde_json::Value, CafError> {
+    run_blocking(move || gcc::transaction_save(&input)).await
+}
+
+#[tauri::command]
+pub async fn gcc_transaction_delete(id: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::transaction_delete(&id)).await
+}
+
+#[tauri::command]
+pub async fn gcc_client_save(input: gcc::ClientInput) -> Result<serde_json::Value, CafError> {
+    run_blocking(move || gcc::client_save(&input)).await
+}
+
+#[tauri::command]
+pub async fn gcc_client_deactivate(id: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::client_deactivate(&id)).await
+}
+
+#[tauri::command]
+pub async fn gcc_license_issue(input: gcc::LicenseInput) -> Result<serde_json::Value, CafError> {
+    run_blocking(move || gcc::license_issue(&input)).await
+}
+
+#[tauri::command]
+pub async fn gcc_license_revoke(id: String, reason: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::license_revoke(&id, &reason)).await
+}
+
+#[tauri::command]
+pub async fn gcc_license_resend(id: String) -> Result<(), CafError> {
+    run_blocking(move || gcc::license_resend(&id)).await
 }

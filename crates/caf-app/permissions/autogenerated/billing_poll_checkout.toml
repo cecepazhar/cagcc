@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-billing-poll-checkout"
+description = "Enables the billing_poll_checkout command without any pre-configured scope."
+commands.allow = ["billing_poll_checkout"]
+
+[[permission]]
+identifier = "deny-billing-poll-checkout"
+description = "Denies the billing_poll_checkout command without any pre-configured scope."
+commands.deny = ["billing_poll_checkout"]

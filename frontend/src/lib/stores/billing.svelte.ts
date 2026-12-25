@@ -1,5 +1,6 @@
 import { writable, derived } from 'svelte/store';
 import { invoke } from '@tauri-apps/api/core';
+import { OWNER_BUILD } from '$lib/ownerBuild';
 
 export interface EntitlementState {
   tier: 'free' | 'pro' | 'pro_grace' | 'free_needs_online_check';
@@ -17,21 +18,24 @@ export interface BillingPlan {
   currency: 'IDR' | 'USD';
 }
 
+const INITIAL: EntitlementState = {
+  tier: OWNER_BUILD ? 'pro' : 'free',
+  billingType: OWNER_BUILD ? 'lifetime' : 'free',
+  isPro: OWNER_BUILD,
+  expiresAt: null,
+  graceUntil: null,
+  warning: null
+};
+
 function createBillingStore() {
-  const { subscribe, set, update } = writable<EntitlementState>({
-    tier: 'free',
-    billingType: 'free',
-    isPro: false,
-    expiresAt: null,
-    graceUntil: null,
-    warning: null
-  });
+  const { subscribe, set, update } = writable<EntitlementState>(INITIAL);
 
   return {
     subscribe,
     set,
     update,
     async refresh(): Promise<EntitlementState> {
+      if (OWNER_BUILD) return INITIAL;
       try {
         const state = await invoke<EntitlementState>('billing_get_effective_state');
         set(state);
@@ -64,14 +68,7 @@ function createBillingStore() {
     },
     async signOut(): Promise<void> {
       await invoke('billing_sign_out');
-      set({
-        tier: 'free',
-        billingType: 'free',
-        isPro: false,
-        expiresAt: null,
-        graceUntil: null,
-        warning: null
-      });
+      set(INITIAL);
     }
   };
 }

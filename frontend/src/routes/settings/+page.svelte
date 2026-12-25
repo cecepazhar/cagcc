@@ -22,6 +22,7 @@
   import { proStartTrial, proAccount, proRevokeDevice, proLogout, type ProDevice, type DeviceLimit, type SyncOutcome } from '$lib/api/pro';
   import { proErrorMessage } from '$lib/pro/errors';
   import ProTeamPanel from '$lib/components/ProTeamPanel.svelte';
+  import { OWNER_BUILD } from '$lib/ownerBuild';
   import { SHORTCUT_GROUPS } from '$lib/shortcuts';
   import PageHeader from '$lib/components/PageHeader.svelte';
   import AmbientSettingsCard from '$lib/components/AmbientSettingsCard.svelte';
@@ -608,7 +609,12 @@
         <ProTeamPanel onOutcome={handleOutcome} />
       {/if}
 
-      {#if pro.isPro}
+      {#if OWNER_BUILD}
+        <div class="{SUBCARD} space-y-1">
+          <p class="font-semibold text-neutral-900 dark:text-white">{t('settings.subscription.ownerPlan')}</p>
+          <p class="{MUTED} text-xs leading-relaxed">{t('settings.subscription.ownerBody')}</p>
+        </div>
+      {:else if pro.isPro}
         <!-- Active Pro / Lifetime Billing Overview (No need to show upgrade pricing cards) -->
         <div class="rounded-xl border border-sky-500/40 bg-linear-to-br from-sky-500/10 via-neutral-50 dark:via-neutral-900/60 to-transparent p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-200 dark:border-neutral-800">

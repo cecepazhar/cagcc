@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-session"
+description = "Enables the gcc_session command without any pre-configured scope."
+commands.allow = ["gcc_session"]
+
+[[permission]]
+identifier = "deny-gcc-session"
+description = "Denies the gcc_session command without any pre-configured scope."
+commands.deny = ["gcc_session"]

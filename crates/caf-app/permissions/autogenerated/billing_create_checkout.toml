@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-billing-create-checkout"
+description = "Enables the billing_create_checkout command without any pre-configured scope."
+commands.allow = ["billing_create_checkout"]
+
+[[permission]]
+identifier = "deny-billing-create-checkout"
+description = "Denies the billing_create_checkout command without any pre-configured scope."
+commands.deny = ["billing_create_checkout"]

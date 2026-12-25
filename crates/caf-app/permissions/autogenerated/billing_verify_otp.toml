@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-billing-verify-otp"
+description = "Enables the billing_verify_otp command without any pre-configured scope."
+commands.allow = ["billing_verify_otp"]
+
+[[permission]]
+identifier = "deny-billing-verify-otp"
+description = "Denies the billing_verify_otp command without any pre-configured scope."
+commands.deny = ["billing_verify_otp"]

@@ -1,48 +1,51 @@
 <script lang="ts">
-  import { PageContainer, PageHeader, Card, Badge, Button } from '@cecepazhar/caui';
+  import { t } from '$lib/i18n/index.svelte';
+  import { showToast } from '$lib/stores/uiNotifications.svelte';
+  import GccPage from '$lib/components/gcc/GccPage.svelte';
+  import Dialog from '$lib/components/gcc/Dialog.svelte';
+  import { matches } from '$lib/components/gcc/format';
+  import { LIST_LIMIT, deactivateClient, listClients, saveClient, type Client, type ClientInput } from '$lib/api/gcc';
 
-  let clients = $state([
-    { name: 'Hotel Grand Sunshine', company: 'PT Ratna Forever', phone: '+62811-2195-294', invoices: 8, status: 'Active', tier: 'Enterprise' },
-    { name: 'Rollerskool.com', company: 'Rollerskool Academy', phone: 'finance@rollerskool.com', invoices: 4, status: 'Active', tier: 'Partner' },
-    { name: 'Justus Steakhouse', company: 'Justus Group', phone: '-', invoices: 1, status: 'Active', tier: 'Corporate' },
-    { name: 'PGRI Kota Bandung', company: 'PGRI', phone: '-', invoices: 2, status: 'Active', tier: 'Organization' },
-    { name: 'Kopontren ALIF', company: 'ALIF Foundation', phone: '-', invoices: 1, status: 'Active', tier: 'Corporate' }
-  ]);
+  let page: GccPage;
+  let clients = $state.raw<Client[]>([]);
+  let query = $state('');
+  let form = $state<ClientInput | null>(null);
+  let off = $state.raw<Client | null>(null);
+  const load = async () => { clients = await listClients(); };
+  const shown = $derived(clients.filter((c) => matches(query, c.Name, c.Company, c.Email, c.Phone)));
+  const edit = (c: Client) => (form = { id: c.ID, name: c.Name, email: c.Email, phone: c.Phone, company: c.Company, status: c.Status });
+  async function submit() { try { await saveClient($state.snapshot(form!)); showToast(t('gcc.saved'), 'success'); } finally { await page.reload(); } }
 </script>
 
-<PageContainer class="p-6 space-y-6 max-w-7xl mx-auto">
-  <PageHeader title="Client Directory" subtitle="Corporate partners, invoicing profiles, and account contacts" accent="emerald">
-    {#snippet action()}
-      <div class="flex items-center gap-2">
-        <Button variant="primary" size="sm">Add Client</Button>
-      </div>
-    {/snippet}
-  </PageHeader>
+<GccPage bind:this={page} title={t('nav.clients')} subtitle={t('gcc.clientsSub')} {load}>
+  {#snippet actions()}<button class="btn primary" onclick={() => (form = { id: null, name: '', email: '', phone: '', company: '', status: 'active' })}>{t('gcc.newClient')}</button>{/snippet}
+  <div class="bar"><input class="search" type="search" bind:value={query} placeholder={t('gcc.search')} aria-label={t('gcc.search')} /></div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>{t('gcc.name')}</th><th>{t('gcc.company')}</th><th>Email</th><th>{t('gcc.phone')}</th><th>{t('gcc.statusCol')}</th><th></th></tr></thead>
+      <tbody>
+        {#each shown as c (c.ID)}
+          <tr><td>{c.Name}</td><td>{c.Company || '-'}</td><td>{c.Email || '-'}</td><td>{c.Phone || '-'}</td>
+            <td><span class="tag {c.Status === 'inactive' ? '' : 'good'}">{t(c.Status === 'inactive' ? 'gcc.inactive' : 'gcc.active')}</span></td>
+            <td class="acts"><button class="link" onclick={() => edit(c)}>{t('gcc.edit')}</button>{#if c.Status !== 'inactive'}<button class="link danger" onclick={() => (off = c)}>{t('gcc.deactivate')}</button>{/if}</td></tr>
+        {:else}<tr><td colspan="6" class="soft">{t(query ? 'gcc.noMatch' : 'gcc.noClients')}</td></tr>{/each}
+      </tbody>
+    </table>
+  </div>
+  {#if clients.length >= LIST_LIMIT}<p class="soft">{t('gcc.limited', { n: LIST_LIMIT })}</p>{/if}
 
-  <Card class="p-0 overflow-hidden shadow-2xs">
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-neutral-50 dark:bg-neutral-900/60 text-xs text-neutral-500 uppercase border-b border-neutral-200 dark:border-neutral-800">
-          <tr>
-            <th class="px-6 py-3 font-semibold">Client Name</th>
-            <th class="px-6 py-3 font-semibold">Company</th>
-            <th class="px-6 py-3 font-semibold">Contact</th>
-            <th class="px-6 py-3 font-semibold">Tier</th>
-            <th class="px-6 py-3 font-semibold">Status</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800/50">
-          {#each clients as c}
-            <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition-colors">
-              <td class="px-6 py-4 font-semibold text-neutral-900 dark:text-white">{c.name}</td>
-              <td class="px-6 py-4 text-neutral-600 dark:text-neutral-300">{c.company}</td>
-              <td class="px-6 py-4 text-xs font-mono text-neutral-400">{c.phone}</td>
-              <td class="px-6 py-4"><Badge variant="outline" size="sm">{c.tier}</Badge></td>
-              <td class="px-6 py-4"><Badge variant="success" size="sm">{c.status}</Badge></td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
-  </Card>
-</PageContainer>
+  {#if form}
+    <Dialog title={t(form.id ? 'gcc.editClient' : 'gcc.newClient')} action={t('gcc.save')} {submit} onClose={() => (form = null)}>
+      <div class="form">
+        <label>{t('gcc.name')}<input bind:value={form.name} required /></label>
+        <label>{t('gcc.company')}<input bind:value={form.company} /></label>
+        <label>Email<input type="email" bind:value={form.email} /></label>
+        <label>{t('gcc.phone')}<input bind:value={form.phone} /></label>
+        {#if form.id}<label>{t('gcc.statusCol')}<select bind:value={form.status}><option value="active">{t('gcc.active')}</option><option value="inactive">{t('gcc.inactive')}</option></select></label>{/if}
+      </div>
+    </Dialog>
+  {/if}
+  {#if off}
+    <Dialog title={t('gcc.deactivateTitle', { n: off.Name })} action={t('gcc.deactivate')} danger submit={async () => { await deactivateClient(off!.ID); await page.reload(); }} onClose={() => (off = null)}><p>{t('gcc.deactivateBody')}</p></Dialog>
+  {/if}
+</GccPage>

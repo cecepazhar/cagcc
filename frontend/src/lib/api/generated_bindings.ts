@@ -229,3 +229,71 @@ export async function invoke_envHubProjectContext(projectId: string): Promise<st
   return invoke('env_hub_project_context', { project_id: projectId });
 }
 
+export async function invoke_gccLogin(email: string, password: string, remember: boolean): Promise<any> {
+  return invoke('gcc_login', { email: email, password: password, remember: remember });
+}
+
+export async function invoke_gccLogin2Fa(userId: string, code: string, remember: boolean): Promise<any> {
+  return invoke('gcc_login_2fa', { user_id: userId, code: code, remember: remember });
+}
+
+export async function invoke_gccSession(): Promise<any> {
+  return invoke('gcc_session');
+}
+
+export async function invoke_gccLogout(): Promise<boolean> {
+  return invoke('gcc_logout');
+}
+
+export async function invoke_gccList(resource: any): Promise<any[]> {
+  return invoke('gcc_list', { resource: resource });
+}
+
+export async function invoke_gccInvoiceGet(id: string): Promise<any> {
+  return invoke('gcc_invoice_get', { id: id });
+}
+
+export async function invoke_gccInvoiceSave(input: any): Promise<any> {
+  return invoke('gcc_invoice_save', { input: input });
+}
+
+export async function invoke_gccInvoiceStatus(id: string, status: string): Promise<any> {
+  return invoke('gcc_invoice_status', { id: id, status: status });
+}
+
+export async function invoke_gccInvoiceDelete(id: string): Promise<any> {
+  return invoke('gcc_invoice_delete', { id: id });
+}
+
+export async function invoke_gccInvoicePdf(id: string, path: string): Promise<any> {
+  return invoke('gcc_invoice_pdf', { id: id, path: path });
+}
+
+export async function invoke_gccTransactionSave(input: any): Promise<any> {
+  return invoke('gcc_transaction_save', { input: input });
+}
+
+export async function invoke_gccTransactionDelete(id: string): Promise<any> {
+  return invoke('gcc_transaction_delete', { id: id });
+}
+
+export async function invoke_gccClientSave(input: any): Promise<any> {
+  return invoke('gcc_client_save', { input: input });
+}
+
+export async function invoke_gccClientDeactivate(id: string): Promise<any> {
+  return invoke('gcc_client_deactivate', { id: id });
+}
+
+export async function invoke_gccLicenseIssue(input: any): Promise<any> {
+  return invoke('gcc_license_issue', { input: input });
+}
+
+export async function invoke_gccLicenseRevoke(id: string, reason: string): Promise<any> {
+  return invoke('gcc_license_revoke', { id: id, reason: reason });
+}
+
+export async function invoke_gccLicenseResend(id: string): Promise<any> {
+  return invoke('gcc_license_resend', { id: id });
+}
+

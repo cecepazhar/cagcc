@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-billing-request-otp"
+description = "Enables the billing_request_otp command without any pre-configured scope."
+commands.allow = ["billing_request_otp"]
+
+[[permission]]
+identifier = "deny-billing-request-otp"
+description = "Denies the billing_request_otp command without any pre-configured scope."
+commands.deny = ["billing_request_otp"]

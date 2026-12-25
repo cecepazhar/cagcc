@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-list"
+description = "Enables the gcc_list command without any pre-configured scope."
+commands.allow = ["gcc_list"]
+
+[[permission]]
+identifier = "deny-gcc-list"
+description = "Denies the gcc_list command without any pre-configured scope."
+commands.deny = ["gcc_list"]

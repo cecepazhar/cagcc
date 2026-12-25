@@ -10,6 +10,7 @@ import {
   type ProStatus,
   type SyncOutcome
 } from '$lib/api/pro';
+import { OWNER_BUILD } from '$lib/ownerBuild';
 
 /** How often an unlocked app re-syncs its licence (the server re-issues a 14-day token). */
 const SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -24,8 +25,9 @@ export function getPro() {
     get status() {
       return status;
     },
-    /** This account's own Pro plan or trial is valid on this device. */
+    /** The owner's build, or this account's own Pro plan or trial is valid on this device. */
     get isPro() {
+      if (OWNER_BUILD) return true;
       const ent = status?.entitlement;
       return ent?.state === 'valid' && ent.features.includes('cloud_sync');
     },

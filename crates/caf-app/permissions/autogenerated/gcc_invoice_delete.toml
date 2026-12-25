@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-invoice-delete"
+description = "Enables the gcc_invoice_delete command without any pre-configured scope."
+commands.allow = ["gcc_invoice_delete"]
+
+[[permission]]
+identifier = "deny-gcc-invoice-delete"
+description = "Denies the gcc_invoice_delete command without any pre-configured scope."
+commands.deny = ["gcc_invoice_delete"]

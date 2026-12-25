@@ -4,6 +4,11 @@ use crate::error::CafError;
 use ed25519_dalek::VerifyingKey;
 use serde::{Deserialize, Serialize};
 
+/// CAGCC is a personal app with a single user, so this build is always Pro: no account,
+/// subscription or licence token. Set to `false` before distributing it to anyone else, together
+/// with `OWNER_BUILD` in `frontend/src/lib/ownerBuild.ts`.
+pub const OWNER_BUILD: bool = true;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProStatus {
     pub is_pro: bool,
@@ -38,9 +43,22 @@ pub fn key_configured() -> bool {
 
 pub fn get_pro_status() -> Result<ProStatus, CafError> {
     Ok(ProStatus {
-        is_pro: false,
-        plan: "free".to_string(),
+        is_pro: OWNER_BUILD,
+        plan: if OWNER_BUILD { "lifetime" } else { "free" }.to_string(),
         email: None,
         expires_at: None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn owner_build_is_pro_without_account_or_expiry() {
+        let status = get_pro_status().expect("status");
+        assert_eq!(status.is_pro, OWNER_BUILD);
+        assert_eq!(status.plan, "lifetime");
+        assert!(status.email.is_none() && status.expires_at.is_none());
+    }
 }

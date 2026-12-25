@@ -15,6 +15,8 @@ export function errorText(err: unknown): string {
     const message = record.message ?? record.error ?? record.reason;
     if (typeof message === 'string' && message.length > 0) {
       const code = typeof record.code === 'string' ? record.code : undefined;
+      // GCC messages are complete sentences; the internal category and code add nothing for the user.
+      if (code?.startsWith('GCC-')) return message.replace(/^[a-z_]+: /, '');
       return code ? `${message} (${code})` : message;
     }
     try {

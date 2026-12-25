@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gcc-login-2fa"
+description = "Enables the gcc_login_2fa command without any pre-configured scope."
+commands.allow = ["gcc_login_2fa"]
+
+[[permission]]
+identifier = "deny-gcc-login-2fa"
+description = "Denies the gcc_login_2fa command without any pre-configured scope."
+commands.deny = ["gcc_login_2fa"]

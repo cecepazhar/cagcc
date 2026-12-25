@@ -1,5 +1,5 @@
 use base64::Engine;
-use caf_core::billing::gate::require_pro;
+use caf_core::billing::gate::{require_entitlement, require_pro};
 use caf_core::billing::store;
 use caf_core::billing::token::EntitlementPayload;
 use ed25519_dalek::{Signer, SigningKey};
@@ -39,8 +39,13 @@ fn test_require_pro_rust_guard_rejection_and_acceptance() {
 
     // 1. When no token stored -> Free state -> require_pro returns Err(FeatureLocked)
     store::clear_billing_state().unwrap();
-    let res = require_pro(&keys, "CACASH", 1000);
+    let res = require_entitlement(&keys, "CACASH", 1000);
     assert!(res.is_err());
+    // The owner's personal build skips the licence.
+    assert_eq!(
+        require_pro(&keys, "CACASH", 1000).is_ok(),
+        caf_core::pro::OWNER_BUILD
+    );
 
     // 2. When valid Pro token is stored -> require_pro returns Ok(EffectiveState)
     let payload = EntitlementPayload {
@@ -61,7 +66,8 @@ fn test_require_pro_rust_guard_rejection_and_acceptance() {
     store::save_device_info("dev-gate-1", "tok_dev_1").unwrap();
     store::save_cached_token(&token, 1000).unwrap();
 
-    let res_ok = require_pro(&keys, "CACASH", 1000).expect("require_pro should succeed");
+    let res_ok =
+        require_entitlement(&keys, "CACASH", 1000).expect("require_entitlement should succeed");
     assert!(res_ok.is_pro);
     assert_eq!(res_ok.billing_type, "lifetime");
 }
