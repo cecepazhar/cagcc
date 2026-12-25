@@ -70,6 +70,7 @@ export const saveInvoice = (input: InvoiceInput) => invoke<InvoiceDetail>('gcc_i
 export const setInvoiceStatus = (id: string, status: InvoiceStatus) => invoke<Invoice>('gcc_invoice_status', { id, status });
 export const deleteInvoice = (id: string) => invoke<void>('gcc_invoice_delete', { id });
 export const downloadInvoicePdf = (id: string, path: string) => invoke<void>('gcc_invoice_pdf', { id, path });
+export const invoicePublicUrl = (id: string) => invoke<string>('gcc_invoice_public_url', { id });
 export const saveTransaction = (input: TransactionInput) => invoke<Transaction>('gcc_transaction_save', { input });
 export const deleteTransaction = (id: string) => invoke<void>('gcc_transaction_delete', { id });
 export const saveClient = (input: ClientInput) => invoke<Client>('gcc_client_save', { input });

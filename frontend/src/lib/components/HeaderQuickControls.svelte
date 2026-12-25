@@ -2,6 +2,7 @@
   import { t } from '$lib/i18n/index.svelte';
   import { getTheme, setTheme } from '$lib/stores/theme.svelte';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
+  import ShortenDialog from './ShortenDialog.svelte';
 
   interface Props {
     layout: number;
@@ -26,6 +27,7 @@
   }: Props = $props();
 
   let isOpen = $state(false);
+  let shortening = $state(false);
   let dropdownRef: HTMLDivElement | null = $state(null);
 
   const theme = getTheme();
@@ -126,6 +128,17 @@
         </div>
       </div>
 
+      <button
+        type="button"
+        onclick={() => { shortening = true; isOpen = false; }}
+        class="w-full flex items-center gap-2 p-2 rounded-lg border transition-colors bg-neutral-50 dark:bg-neutral-950 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
+      >
+        <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <span class="font-medium text-xs truncate">{t('bit.title')}</span>
+      </button>
+
       <!-- Language & Theme Switchers -->
       <div class="pt-2 border-t border-neutral-200 dark:border-neutral-800/80 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
@@ -154,4 +167,5 @@
       </div>
     </div>
   {/if}
+  {#if shortening}<ShortenDialog onClose={() => (shortening = false)} />{/if}
 </div>

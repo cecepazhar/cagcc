@@ -7,6 +7,7 @@ All notable changes to CAGCC will be documented in this file.
 - GCC server integration: clients, invoices, transactions, licences and billing.
 - Create, edit and archive projects; create, edit, publish and delete content.
 - Pagination and per-page filters on list pages.
+- bit.my.id link shortening: public invoice links from Finance, and any link from the header menu.
 
 ### Fixed
 - The sign-in screen shows the real app version.

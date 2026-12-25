@@ -7,11 +7,12 @@
   import GccPage from '$lib/components/gcc/GccPage.svelte';
   import Dialog from '$lib/components/gcc/Dialog.svelte';
   import Pager from '$lib/components/Pager.svelte';
+  import ShortenDialog from '$lib/components/ShortenDialog.svelte';
   import { distinct, pageRows } from '$lib/paging';
   import { day, matches, money } from '$lib/components/gcc/format';
   import {
     LIST_LIMIT, NEXT_STATUS, addDays, canDeleteInvoice, canEditInvoice, dayOf, deleteInvoice, deleteTransaction, downloadInvoicePdf, financeSummary, getInvoice,
-    isLate, isManual, listClients, listInvoices, listTransactions, nextInvoiceNumber, saveInvoice, saveTransaction, setInvoiceStatus, today,
+    invoicePublicUrl, isLate, isManual, listClients, listInvoices, listTransactions, nextInvoiceNumber, saveInvoice, saveTransaction, setInvoiceStatus, today,
     type Client, type Invoice, type InvoiceInput, type InvoiceItem, type InvoiceStatus, type Transaction, type TransactionInput
   } from '$lib/api/gcc';
 
@@ -31,6 +32,8 @@
   let savedItems = $state.raw<InvoiceItem[]>([]);
   let txForm = $state<TransactionInput | null>(null);
   let ask = $state.raw<{ title: string; body: string; action: string; danger?: boolean; run: () => Promise<unknown> } | null>(null);
+
+  let share = $state.raw<{ destination: string; title: string } | null>(null);
 
   async function load() { [invoices, transactions, clients] = await Promise.all([listInvoices(), listTransactions(), listClients()]); }
   const sum = $derived(financeSummary(invoices, transactions));
@@ -67,6 +70,9 @@
       await downloadInvoicePdf(i.ID, path);
       showToast(t('gcc.pdfSaved', { path }), 'success');
     } catch (e) { fail(e); }
+  }
+  async function shortLink(i: Invoice) {
+    try { share = { destination: await invoicePublicUrl(i.ID), title: `Invoice ${i.Number}` }; } catch (e) { fail(e); }
   }
   function askStatus(i: Invoice, s: InvoiceStatus) {
     ask = { title: `${i.Number}: ${t(`gcc.status.${s}`)}`, body: s === 'paid' ? t('gcc.paidBody', { total: money(i.Total) }) : s === 'cancelled' ? t('gcc.cancelledBody') : s === 'sent' ? t('gcc.sentBody') : t('gcc.statusBody'), action: t('gcc.setStatus', { s: t(`gcc.status.${s}`) }), danger: s === 'cancelled', run: () => setInvoiceStatus(i.ID, s) };
@@ -116,6 +122,7 @@
                 {:else}<span class="tag {tone(i.Status)}">{t(`gcc.status.${i.Status}`)}</span>{/if}</td>
               <td class="num">{money(i.Total)}</td>
               <td class="acts"><button class="link" onclick={() => pdf(i)}>PDF</button>
+                <button class="link" onclick={() => shortLink(i)}>{t('bit.invoiceLink')}</button>
                 {#if canEditInvoice(i)}<button class="link" onclick={() => editInvoice(i)}>{t('gcc.edit')}</button>{/if}
                 {#if canDeleteInvoice(i)}<button class="link danger" onclick={() => (ask = { title: t('gcc.deleteInvoice', { n: i.Number }), body: t('gcc.deleteInvoiceBody'), action: t('gcc.delete'), danger: true, run: () => deleteInvoice(i.ID) })}>{t('gcc.delete')}</button>{/if}</td>
             </tr>
@@ -185,6 +192,7 @@
       </div>
     </Dialog>
   {/if}
+  {#if share}<ShortenDialog destination={share.destination} title={share.title} onClose={() => (share = null)} />{/if}
   {#if ask}
     <Dialog title={ask.title} action={ask.action} danger={ask.danger} submit={async () => { await ask!.run(); await page.reload(); }} onClose={() => (ask = null)}><p>{ask.body}</p></Dialog>
   {/if}

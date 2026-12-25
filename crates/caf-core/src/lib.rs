@@ -28,6 +28,7 @@ pub mod api;
 pub mod audit;
 pub mod backup;
 pub mod billing;
+pub mod bitmyid;
 pub mod crash;
 pub mod db;
 pub mod dual_split;

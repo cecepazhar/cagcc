@@ -219,6 +219,13 @@ const id: Dictionary = {
     plan: { lifetime: 'Seumur hidup', annual: '1 tahun', monthly: '1 bulan' },
     conn: { online: 'Terhubung ke GCC', offline: 'GCC tidak bisa dihubungi', local: 'Tanpa GCC' }
   },
+  bit: {
+    title: 'Singkatkan tautan', shorten: 'Singkatkan', signIn: 'Masuk ke bit.my.id', signOut: 'Keluar',
+    signInHint: 'Masuk dengan akun bit.my.id. Password tidak disimpan; sesi berlaku 7 hari.', signedInAs: 'bit.my.id: {{email}}',
+    destination: 'Tautan tujuan', name: 'Nama pendek (opsional)', random: 'acak', invoiceLink: 'Tautan',
+    publicNote: 'Siapa pun yang punya tautan ini bisa membuka invoice. Nama acak lebih sulit ditebak.',
+    reused: 'Tautan untuk tujuan ini sudah pernah dibuat.', copied: 'Tautan tersalin', copyFailed: 'Tautan belum tersalin. Pakai tombol Salin.'
+  },
   list: {
     pagination: 'Halaman', range: '{{from}}–{{to}} dari {{total}}', perPage: 'Per halaman', prev: 'Sebelumnya', next: 'Berikutnya',
     allStatus: 'Semua status', allTypes: 'Semua jenis', allCategories: 'Semua kategori', allProducts: 'Semua produk', allPriorities: 'Semua prioritas',

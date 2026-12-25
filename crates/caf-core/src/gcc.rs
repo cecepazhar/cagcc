@@ -616,6 +616,16 @@ pub fn invoice_delete(id: &str) -> Result<(), CafError> {
     call("DELETE", &format!("/finance/invoices/{}", id_ok(id)?), None).map(|_| ())
 }
 
+/// The client-facing page of an invoice; anyone holding the address can open it.
+pub fn invoice_public_url(id: &str) -> Result<String, CafError> {
+    let detail = invoice_get(id)?;
+    let token = text(detail.get("invoice").unwrap_or(&Value::Null), "PublicToken");
+    if token.is_empty() || !token.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err(invalid("Invoice ini belum punya tautan publik di GCC"));
+    }
+    Ok(format!("{}/p/inv/{token}", base_url()?))
+}
+
 /// Saves the server-rendered PDF to a path the user picked.
 pub fn invoice_pdf(id: &str, target: &Path) -> Result<(), CafError> {
     let is_pdf = target

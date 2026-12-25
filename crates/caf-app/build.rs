@@ -65,6 +65,12 @@ const COMMANDS: &[&str] = &[
     "env_hub_state",
     "env_hub_rescan",
     "env_hub_project_context",
+    // bit.my.id and public invoice links
+    "bitmyid_status",
+    "bitmyid_login",
+    "bitmyid_logout",
+    "bitmyid_shorten",
+    "gcc_invoice_public_url",
     // GCC server
     "gcc_login",
     "gcc_login_2fa",

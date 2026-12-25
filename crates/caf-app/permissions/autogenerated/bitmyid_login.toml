@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-bitmyid-login"
+description = "Enables the bitmyid_login command without any pre-configured scope."
+commands.allow = ["bitmyid_login"]
+
+[[permission]]
+identifier = "deny-bitmyid-login"
+description = "Denies the bitmyid_login command without any pre-configured scope."
+commands.deny = ["bitmyid_login"]

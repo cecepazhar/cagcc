@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-bitmyid-status"
+description = "Enables the bitmyid_status command without any pre-configured scope."
+commands.allow = ["bitmyid_status"]
+
+[[permission]]
+identifier = "deny-bitmyid-status"
+description = "Denies the bitmyid_status command without any pre-configured scope."
+commands.deny = ["bitmyid_status"]

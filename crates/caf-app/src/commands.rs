@@ -1,6 +1,6 @@
 //! Thin Tauri command bindings for CAGCC.
 
-use caf_core::{CafError, ai, backup, crash, env_hub, feedback, gcc, notes, prefs, profiles, vault};
+use caf_core::{CafError, ai, backup, bitmyid, crash, env_hub, feedback, gcc, notes, prefs, profiles, vault};
 
 async fn run_blocking<F, R>(f: F) -> Result<R, CafError>
 where
@@ -449,6 +449,32 @@ pub async fn env_hub_rescan() -> Result<(), CafError> {
 #[tauri::command]
 pub async fn env_hub_project_context(project_id: String) -> Result<String, CafError> {
     run_blocking(move || env_hub::project_context(&project_id)).await
+}
+
+// bit.my.id link shortener
+#[tauri::command]
+pub async fn bitmyid_status() -> Result<bitmyid::BitStatus, CafError> {
+    run_blocking(bitmyid::status).await
+}
+
+#[tauri::command]
+pub async fn bitmyid_login(email: String, password: String) -> Result<bitmyid::BitStatus, CafError> {
+    run_blocking(move || bitmyid::login(&email, &password)).await
+}
+
+#[tauri::command]
+pub async fn bitmyid_logout() -> Result<(), CafError> {
+    run_blocking(bitmyid::logout).await
+}
+
+#[tauri::command]
+pub async fn bitmyid_shorten(destination: String, slug: Option<String>, title: String) -> Result<bitmyid::ShortLink, CafError> {
+    run_blocking(move || bitmyid::shorten(&destination, slug.as_deref(), &title)).await
+}
+
+#[tauri::command]
+pub async fn gcc_invoice_public_url(id: String) -> Result<String, CafError> {
+    run_blocking(move || gcc::invoice_public_url(&id)).await
 }
 
 // GCC server commands (accounting, clients and licences live on gcc.fathforce.com)

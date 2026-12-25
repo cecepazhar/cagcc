@@ -218,6 +218,13 @@ const en = {
     plan: { lifetime: 'Lifetime', annual: '1 year', monthly: '1 month' },
     conn: { online: 'Connected to GCC', offline: 'GCC is unreachable', local: 'Without GCC' }
   },
+  bit: {
+    title: 'Shorten a link', shorten: 'Shorten', signIn: 'Sign in to bit.my.id', signOut: 'Sign out',
+    signInHint: 'Sign in with your bit.my.id account. The password is not stored; the session lasts 7 days.', signedInAs: 'bit.my.id: {{email}}',
+    destination: 'Destination link', name: 'Short name (optional)', random: 'random', invoiceLink: 'Link',
+    publicNote: 'Anyone with this link can open the invoice. A random name is harder to guess.',
+    reused: 'A link to this destination already existed.', copied: 'Link copied', copyFailed: 'The link was not copied. Use the Copy button.'
+  },
   list: {
     pagination: 'Pagination', range: '{{from}}–{{to}} of {{total}}', perPage: 'Per page', prev: 'Previous', next: 'Next',
     allStatus: 'All statuses', allTypes: 'All types', allCategories: 'All categories', allProducts: 'All products', allPriorities: 'All priorities',

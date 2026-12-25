@@ -270,6 +270,32 @@ pub const COMMAND_POLICIES: &[CommandPolicy] = &[
         policy: Policy::Session,
         returns_list: false,
     },
+    // bit.my.id and public invoice links
+    CommandPolicy {
+        name: "bitmyid_status",
+        policy: Policy::Public,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "bitmyid_login",
+        policy: Policy::Public,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "bitmyid_logout",
+        policy: Policy::Public,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "bitmyid_shorten",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
+        name: "gcc_invoice_public_url",
+        policy: Policy::Session,
+        returns_list: false,
+    },
     // GCC server
     CommandPolicy {
         name: "gcc_login",
