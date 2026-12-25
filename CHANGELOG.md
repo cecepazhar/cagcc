@@ -2,6 +2,11 @@
 
 All notable changes to CAGCC will be documented in this file.
 
+## [0.1.2-dev] - 2026-12-25
+### Added
+- Copy an invoice's public link, shorten it with bit.my.id, and pick catalogue items on invoices.
+- Issue CALakon Pro, CAStudio Pro and the CAStudio + CALakon bundle from the Licenses page.
+
 ## [0.1.1-dev] - 2026-12-25
 ### Added
 - GCC server integration: clients, invoices, transactions, licences and billing.
