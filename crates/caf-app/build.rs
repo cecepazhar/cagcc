@@ -76,6 +76,7 @@ const COMMANDS: &[&str] = &[
     "gcc_invoice_status",
     "gcc_invoice_delete",
     "gcc_invoice_pdf",
+    "gcc_invoice_public_link",
     "gcc_transaction_save",
     "gcc_transaction_delete",
     "gcc_client_save",

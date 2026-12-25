@@ -317,6 +317,11 @@ pub const COMMAND_POLICIES: &[CommandPolicy] = &[
         returns_list: false,
     },
     CommandPolicy {
+        name: "gcc_invoice_public_link",
+        policy: Policy::Session,
+        returns_list: false,
+    },
+    CommandPolicy {
         name: "gcc_invoice_pdf",
         policy: Policy::Session,
         returns_list: false,

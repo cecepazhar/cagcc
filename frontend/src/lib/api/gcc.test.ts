@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, canEditInvoice, dayOf, financeSummary, isLate, nextInvoiceNumber, type Invoice, type Transaction } from './gcc';
+import { addDays, canEditInvoice, dayOf, financeSummary, isLate, nextInvoiceNumber, toCatalog, type Invoice, type Transaction } from './gcc';
 
 const inv = (o: Partial<Invoice>) => ({ Number: 'INV-202612-0001', Status: 'sent', Total: '100', Discount: '0', DueDate: '2026-12-30T00:00:00Z', ...o }) as Invoice;
 const tx = (o: Partial<Transaction>) => ({ Type: 'income', Amount: '10', Currency: 'IDR', TransactionDate: '2026-12-05T00:00:00Z', ...o }) as Transaction;
 
 describe('gcc helpers', () => {
+  it('offers active services and products, filling only IDR prices', () => {
+    const s = (o: object) => ({ Name: 'Desain', UnitPrice: '500000', IsActive: true, ...o }) as never;
+    const p = (o: object) => ({ Name: 'CATerm Pro', Price: '10', Currency: 'USD', IsActive: true, ...o }) as never;
+    expect(toCatalog([s({}), s({ IsActive: false })], [p({}), p({ Name: 'CALakon', Price: '99000', Currency: 'IDR' })])).toEqual([
+      { name: 'Desain', price: 500000, kind: 'service' },
+      { name: 'CATerm Pro', price: null, kind: 'product' },
+      { name: 'CALakon', price: 99000, kind: 'product' }
+    ]);
+  });
   it('uses Jakarta days', () => {
     expect(dayOf('2026-12-22T17:00:00Z')).toBe('2026-12-23');
     expect(addDays('2026-12-28', 7)).toBe('2027-01-04');

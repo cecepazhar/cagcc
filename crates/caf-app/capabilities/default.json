@@ -65,6 +65,7 @@
     "allow-gcc-invoice-status",
     "allow-gcc-invoice-delete",
     "allow-gcc-invoice-pdf",
+    "allow-gcc-invoice-public-link",
     "allow-gcc-transaction-save",
     "allow-gcc-transaction-delete",
     "allow-gcc-client-save",

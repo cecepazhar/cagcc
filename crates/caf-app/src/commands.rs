@@ -498,6 +498,11 @@ pub async fn gcc_invoice_delete(id: String) -> Result<(), CafError> {
 }
 
 #[tauri::command]
+pub async fn gcc_invoice_public_link(id: String) -> Result<String, CafError> {
+    run_blocking(move || gcc::invoice_public_link(&id)).await
+}
+
+#[tauri::command]
 pub async fn gcc_invoice_pdf(id: String, path: String) -> Result<(), CafError> {
     run_blocking(move || gcc::invoice_pdf(&id, std::path::Path::new(&path))).await
 }

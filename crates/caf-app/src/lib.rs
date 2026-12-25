@@ -169,6 +169,7 @@ pub fn run_with_start(start: std::time::Instant) {
             commands::gcc_invoice_status,
             commands::gcc_invoice_delete,
             commands::gcc_invoice_pdf,
+            commands::gcc_invoice_public_link,
             commands::gcc_transaction_save,
             commands::gcc_transaction_delete,
             commands::gcc_client_save,

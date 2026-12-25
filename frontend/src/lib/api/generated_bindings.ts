@@ -265,6 +265,10 @@ export async function invoke_gccInvoiceDelete(id: string): Promise<any> {
   return invoke('gcc_invoice_delete', { id: id });
 }
 
+export async function invoke_gccInvoicePublicLink(id: string): Promise<string> {
+  return invoke('gcc_invoice_public_link', { id: id });
+}
+
 export async function invoke_gccInvoicePdf(id: string, path: string): Promise<any> {
   return invoke('gcc_invoice_pdf', { id: id, path: path });
 }
@@ -283,6 +287,26 @@ export async function invoke_gccClientSave(input: any): Promise<any> {
 
 export async function invoke_gccClientDeactivate(id: string): Promise<any> {
   return invoke('gcc_client_deactivate', { id: id });
+}
+
+export async function invoke_gccProjectSave(input: any): Promise<string | null> {
+  return invoke('gcc_project_save', { input: input });
+}
+
+export async function invoke_gccProjectArchive(id: string): Promise<any> {
+  return invoke('gcc_project_archive', { id: id });
+}
+
+export async function invoke_gccContentSave(input: any): Promise<any> {
+  return invoke('gcc_content_save', { input: input });
+}
+
+export async function invoke_gccContentPublish(id: string): Promise<any> {
+  return invoke('gcc_content_publish', { id: id });
+}
+
+export async function invoke_gccContentDelete(id: string): Promise<any> {
+  return invoke('gcc_content_delete', { id: id });
 }
 
 export async function invoke_gccLicenseIssue(input: any): Promise<any> {
