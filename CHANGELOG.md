@@ -2,6 +2,10 @@
 
 All notable changes to CAGCC will be documented in this file.
 
+## [0.1.3] - 2027-01-02
+### Fixed
+- Invoice public link now accepts base64url tokens with '=' padding from GCC.
+
 ## [0.1.2-dev] - 2026-12-25
 ### Added
 - Copy an invoice's public link, shorten it with bit.my.id, and pick catalogue items on invoices.

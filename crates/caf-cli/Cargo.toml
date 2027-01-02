@@ -12,7 +12,7 @@ name = "cagccctl"
 path = "src/main.rs"
 
 [dependencies]
-caf-core = { path = "../caf-core", version = "=0.1.2-dev" }
+caf-core = { path = "../caf-core", version = "=0.1.3" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

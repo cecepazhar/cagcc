@@ -621,7 +621,12 @@ pub fn invoice_public_link(id: &str) -> Result<String, CafError> {
         token = text(&call("POST", &path, None)?, "public_token");
     }
     // The token goes into a URL the user hands to someone else.
-    if token.is_empty() || !token.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+    // GCC encodes the token with base64.URLEncoding, so it may end with '=' padding.
+    if token.is_empty()
+        || !token
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '=')
+    {
         return Err(io_err("GCC tidak memberi link publik untuk invoice ini"));
     }
     Ok(format!("{}/p/inv/{token}", base_url()?))

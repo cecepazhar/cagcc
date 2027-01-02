@@ -88,6 +88,7 @@ fn sign_in_and_crud_follow_the_server_rules() {
     // The public link gets a token once and then keeps it.
     let link = gcc::invoice_public_link(&id).unwrap();
     assert!(link.starts_with(&format!("{}/p/inv/tok", stub.1)), "{link}");
+    assert!(link.ends_with('='), "base64url padding must be kept: {link}");
     assert_eq!(gcc::invoice_public_link(&id).unwrap(), link);
 
     // Editing keeps the status and existing items, and can add one.

@@ -4,7 +4,7 @@ export const APP_CONFIG = {
   name: "CAGCC",
   slug: "cagcc",
   bundleId: "com.fathforce.cagcc",
-  version: "0.1.2",
+  version: "0.1.3",
   accentColor: "emerald",
   errorPrefix: "GCC",
   description: "Sovereign Executive Cockpit & Global Command Center",

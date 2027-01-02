@@ -56,7 +56,7 @@ const routes = [
     return v;
   }],
   ['GET', /^\/finance\/invoices\/([^/]+)\/download$/, ({ p }) => { find(db.invoices, p[1], 'invoice'); return Buffer.from('%PDF-1.4\n% stub\n%%EOF\n'); }],
-  ['POST', /^\/finance\/invoices\/([^/]+)\/public-token$/, ({ p }) => { const v = find(db.invoices, p[1], 'invoice'); v.PublicToken = `tok${db.requests.length}`; return { public_token: v.PublicToken }; }],
+  ['POST', /^\/finance\/invoices\/([^/]+)\/public-token$/, ({ p }) => { const v = find(db.invoices, p[1], 'invoice'); v.PublicToken = `tok${db.requests.length}=`; return { public_token: v.PublicToken }; }],
   ['GET', /^\/finance\/transactions$/, () => [...db.transactions].sort((a, b) => b.TransactionDate.localeCompare(a.TransactionDate))],
   ['POST', /^\/finance\/transactions$/, ({ b }) => { if (!rfc(b.transaction_date)) throw new E(400, 'transaction_date harus format RFC3339'); const t = { ID: id(), Source: 'manual', Type: b.type, Category: b.category, Description: b.description, Amount: dec(b.amount), TransactionDate: b.transaction_date, Currency: 'IDR' }; db.transactions.push(t); return t; }],
   ['GET', /^\/finance\/transactions\/([^/]+)$/, ({ p }) => find(db.transactions, p[1], 'transaksi')],
